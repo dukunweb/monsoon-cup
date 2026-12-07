@@ -1,0 +1,5 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05080f; }
+body { display: flex; align-items: center; justify-content: center; }
+#game { display: block; cursor: crosshair; image-rendering: auto; }
+/* Read aloud, never shown: the status line screen readers announce. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
