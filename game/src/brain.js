@@ -3,7 +3,8 @@
 // shoots when close to goal or plays it forward to a team-mate further up the pitch.
 import { PITCH } from './config.js';
 import { passBall, shootBall } from './player.js';
-import { nearestPlayer, targetGoalX } from './team.js';
+import { targetGoalX } from './team.js';
+import { tacticOf } from './tactics.js';
 
 /** Points a player's `want` at a spot; sprint when far away. */
 function moveTo(p, x, y, sprintFar = 12) {
@@ -63,11 +64,19 @@ function carryBall(match, p, skill) {
 /** Sets `want` for every computer-steered outfield player of a team. */
 export function thinkTeam(match, team, skill) {
   const ball = match.ball;
-  const chaser = nearestPlayer(team, ball.x, ball.y);
+  // The tactic sets how many go to the ball and from how far; the nearest always goes for a loose one.
+  const tactic = tacticOf(team);
+  const outfield = team.players.filter((p) => p.role !== 'GK').sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
+  const theirs = ball.owner && ball.owner.team !== team;
+  const hunters = new Set(outfield.slice(0, theirs ? tactic.hunters : 1).filter((p, i) => i === 0 || Math.hypot(p.x - ball.x, p.y - ball.y) < tactic.huntRange));
   for (const p of team.players) {
     if (p.role === 'GK' || p === team.controlled) continue;
+    p.pressing = false;
     if (ball.owner === p) carryBall(match, p, skill);
-    else if (p === chaser && (!ball.owner || ball.owner.team !== team)) moveTo(p, ball.x, ball.y, 6 / skill.press);
+    else if (hunters.has(p) && (!ball.owner || theirs)) {
+      moveTo(p, ball.x, ball.y, 6 / skill.press);
+      p.pressing = theirs;
+    }
     else moveTo(p, p.homeX, p.homeY);
   }
 }

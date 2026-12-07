@@ -11,6 +11,7 @@ import { createTeam, lineUpForKickoff, nearestPlayer, ownGoalX, updateShape } fr
 import { thinkTeam } from './brain.js';
 import { thinkKeeper } from './keeper.js';
 import { clamp, makeRandom } from './math.js';
+import { chooseComputerTactic, TACTICS } from './tactics.js';
 
 export const STATE_KICKOFF = 'kickoff';
 export const STATE_PLAY = 'play';
@@ -42,6 +43,7 @@ export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'norma
     excite: 0.2,
     events: [],
     caption: null,
+    feed: [],
     lastScorer: null,
     onShot: (p) => {
       match.stats[p.team.index].shots += 1;
@@ -73,6 +75,8 @@ export function clockMinutes(match) {
 
 function say(match, text, seconds = 2.2) {
   match.caption = { text, t: seconds, life: seconds };
+  match.feed.push({ minute: Math.max(1, clockMinutes(match)), text });
+  if (match.feed.length > 6) match.feed.shift();
 }
 
 function setKickoff(match, teamIndex) {
@@ -416,6 +420,7 @@ export function stepMatch(match, dt = STEP, human = null) {
   }
 
   for (const t of match.teams) {
+    if (!t.human && Math.floor(match.total) !== Math.floor(match.total - dt) && chooseComputerTactic(match, t)) say(match, `${t.club.short} switch to ${TACTICS[t.tactic].label.toLowerCase()}`, 1.8);
     t.inPossession = ball.owner ? ball.owner.team === t : ball.lastTouch ? ball.lastTouch.team === t : false;
     updateShape(t, ball);
     thinkTeam(match, t, match.skill[t.index]);

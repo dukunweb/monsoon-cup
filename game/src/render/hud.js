@@ -1,7 +1,7 @@
 // What sits on the glass: the scoreboard and match clock, the commentary caption, the big GOAL!
-// banner, a radar of the whole pitch, the controls reminder and the pause card.
+// banner, a radar of the whole pitch and the pause card.
 import { PITCH, VIEW } from '../config.js';
-import { clockMinutes, STATE_GOAL, STATE_HALFTIME, STATE_PLAY } from '../match.js';
+import { clockMinutes, STATE_GOAL, STATE_HALFTIME } from '../match.js';
 
 function panel(ctx, x, y, w, h, r = 8, fill = 'rgba(8,14,26,0.82)') {
   ctx.fillStyle = fill;
@@ -128,15 +128,6 @@ export function drawRadar(ctx, match, controlled) {
   ctx.fillRect(x + match.ball.x * sx - 1.5, y + match.ball.y * sx - 1.5, 3, 3);
 }
 
-/** The controls reminder along the bottom edge. */
-export function drawControls(ctx, alpha) {
-  if (alpha <= 0) return;
-  ctx.globalAlpha = alpha;
-  panel(ctx, VIEW.width / 2 - 430, VIEW.height - 40, 860, 28, 14);
-  text(ctx, 'WASD move · SHIFT sprint · MOUSE aim · LEFT CLICK/J pass (hold = lob) · RIGHT CLICK/SPACE shoot (hold = power) or slide · Q switch · P pause', VIEW.width / 2, VIEW.height - 26, 12, '#dfe6f2', 'center', 600);
-  ctx.globalAlpha = 1;
-}
-
 export function drawPause(ctx) {
   ctx.fillStyle = 'rgba(4,8,16,0.6)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
@@ -155,4 +146,3 @@ export function drawHalftime(ctx, match) {
   text(ctx, `${a.club.name} ${match.score[0]} – ${match.score[1]} ${b.club.name}`, VIEW.width / 2, 365, 16, '#fff', 'center', 700);
 }
 
-export const showsControls = (match) => match.state === STATE_PLAY && match.total < 14;

@@ -3,9 +3,10 @@
 import { FORMATION, PITCH, SURNAMES } from './config.js';
 import { createPlayer } from './player.js';
 import { clamp, lerp } from './math.js';
+import { tacticOf } from './tactics.js';
 
 export function createTeam(index, club, clubIndex, human) {
-  const team = { index, club, dir: index === 0 ? 1 : -1, human, players: [], controlled: null, inPossession: false };
+  const team = { index, club, dir: index === 0 ? 1 : -1, human, players: [], controlled: null, inPossession: false, tactic: 'balanced' };
   FORMATION.forEach((spot, slot) => {
     team.players.push(createPlayer(team, slot, spot, SURNAMES[clubIndex % SURNAMES.length][slot]));
   });
@@ -47,6 +48,7 @@ export function lineUpForKickoff(team, kicking) {
 export function updateShape(team, ball) {
   const ballF = progressOf(team, ball.x);
   const ballY = ball.y / PITCH.width;
+  const line = tacticOf(team).line;
   for (const p of team.players) {
     const spot = FORMATION[p.slot];
     let f;
@@ -66,6 +68,7 @@ export function updateShape(team, ball) {
       f = clamp(spot.x * 0.78 - drop + ballF * 0.22, 0.06, Math.max(0.12, ballF - 0.04));
       y = lerp(0.5 + (spot.y - 0.5) * 0.75, ballY, 0.32);
     }
+    if (spot.role !== 'GK') f = clamp(f + line, 0.05, 0.92);
     p.homeX = alongX(team, f);
     p.homeY = clamp(y, 0.06, 0.94) * PITCH.width;
   }

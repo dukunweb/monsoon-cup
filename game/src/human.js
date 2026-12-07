@@ -60,6 +60,7 @@ export function makeHumanControl(state, input, camera) {
       state.aim.y = PITCH.width / 2;
     }
 
+    for (const name of ['defend', 'balanced', 'press']) if (input.pressed.has(`tactic-${name}`)) team.tactic = name;
     if (input.pressed.has('switch') && ball.owner !== p) switchPlayer(match);
     const hasBall = ball.owner === p;
     state.target = hasBall ? passTarget(p, state.aim.x, state.aim.y) : null;

@@ -67,13 +67,15 @@ export function stageShot(name, seed, scene, camera) {
     human.target = nearestPlayer(match.teams[0], human.aim.x, human.aim.y, match.teams[0].controlled);
     return { match, zoom: 1.45, human, screen: 'play' };
   }
-  // cover: a shot in flight toward goal, the whole pitch in view.
+  // cover: the whole pitch, team 0 attacking with a defender pressing, the human charging a shot.
   for (let i = 0; i < maxSteps; i += 1) {
     advance(match, scene, camera);
-    const b = match.ball;
-    if (match.total > 40 && match.state === 'play' && b.shotBy && b.z > 0.9 && b.z < 2.3 && Math.min(b.x, 100 - b.x) < 14) break;
+    const o = match.ball.owner;
+    if (match.total > 40 && match.state === 'play' && o && o.team.index === 0 && o.role !== 'GK' && Math.abs(targetGoalX(o.team) - o.x) < 34 && players(match).some((p) => p.pressing)) break;
   }
   showHuman(match, human);
+  human.power = 0.7;
+  human.target = nearestPlayer(match.teams[0], human.aim.x, human.aim.y, match.teams[0].controlled);
   for (const p of players(match)) p.celebrate = 0;
   return { match, zoom: 1, human, screen: 'play' };
 }

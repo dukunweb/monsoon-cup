@@ -29,6 +29,24 @@ export function drawPlayer(ctx, p, t) {
   const flip = Math.cos(p.facing) < 0 ? -1 : 1;
   const away = Math.sin(p.facing) < -0.35; // running toward the far side: we see their back
   drawShadow(ctx, g.x + s * 0.15, g.y, s * 0.42, s * 0.12);
+  // A ring in the club's trim colour under every player, so the sides read at a glance.
+  ctx.strokeStyle = p.team.club.trim;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = Math.max(1.2, s * 0.05);
+  ctx.beginPath();
+  ctx.ellipse(g.x, g.y, s * 0.34, s * 0.11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  if (p.pressing && p.stun <= 0) {
+    ctx.font = `800 ${Math.max(8, Math.round(s * 0.2))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const w = s * 0.62;
+    ctx.fillStyle = '#e8392f';
+    ctx.fillRect(g.x - w / 2, g.y - s * 1.62, w, s * 0.24);
+    ctx.fillStyle = '#fff';
+    ctx.fillText('PRESS', g.x, g.y - s * 1.39);
+  }
 
   ctx.save();
   ctx.translate(g.x, g.y);

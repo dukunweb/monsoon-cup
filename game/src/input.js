@@ -1,6 +1,6 @@
 // Keyboard and mouse. WASD or arrows move, Shift sprints, the mouse aims. Left click or J passes
 // (hold for a lofted ball), right click, Space or K charges a shot (release to strike) or slides
-// in when defending, Q or middle click switches player, P or Escape pauses.
+// in when defending, Q or middle click switches player, 1/2/3 pick the team tactic, P or Escape pauses.
 
 export function createInput(canvas) {
   const keys = new Set();
@@ -23,7 +23,7 @@ export function createInput(canvas) {
     if (name === 'shoot') input.shootDown = false;
   };
   const actionFor = (code) =>
-    ({ KeyJ: 'pass', KeyK: 'shoot', Space: 'shoot', KeyQ: 'switch', KeyP: 'pause', Escape: 'pause', Enter: 'confirm', KeyC: 'camera', KeyM: 'mute' })[code];
+    ({ KeyJ: 'pass', KeyK: 'shoot', Space: 'shoot', KeyQ: 'switch', KeyP: 'pause', Escape: 'pause', Enter: 'confirm', KeyC: 'camera', KeyM: 'mute', Digit1: 'tactic-defend', Digit2: 'tactic-balanced', Digit3: 'tactic-press' })[code];
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;

@@ -5,8 +5,9 @@ import { buildStadium, drawBoards, drawGoalFrame } from './stadium.js';
 import { createCrowd, drawCrowd } from './crowd.js';
 import { drawAim, drawBall, drawControlMarker, drawPassTarget, drawPlayer } from './actors.js';
 import { createRain, drawRain, drawSplashes } from './weather.js';
-import { drawCaption, drawControls, drawGoalBanner, drawHalftime, drawRadar, drawScoreboard, showsControls } from './hud.js';
+import { drawCaption, drawGoalBanner, drawHalftime, drawRadar, drawScoreboard } from './hud.js';
 import { humanTeam, players, STATE_GOAL } from '../match.js';
+import { drawDock } from './dock.js';
 
 export function createScene(match) {
   return { stadium: buildStadium(), crowd: createCrowd(match.teams), rain: createRain() };
@@ -66,5 +67,7 @@ export function drawScene(ctx, scene, match, view) {
   drawCaption(ctx, match);
   drawGoalBanner(ctx, match);
   drawHalftime(ctx, match);
-  if (view.human) drawControls(ctx, showsControls(match) ? 1 : 0);
+  const cardTeam = team || match.teams[0];
+  const cardPlayer = (team && team.controlled) || (match.lastScorer && match.state === STATE_GOAL ? match.lastScorer : match.ball.owner) || cardTeam.players[3];
+  drawDock(ctx, match, cardTeam, cardPlayer, view.human ? view.human.power : 0);
 }
