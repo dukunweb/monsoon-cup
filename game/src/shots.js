@@ -51,7 +51,9 @@ export function stageShot(name, seed, scene, camera) {
       if (after >= 0 && (after += 1) > 140) break;
     }
     camera.shake = 0;
-    return { match, zoom: 1.15, human: null, screen: 'play' };
+    // Frame the celebration: the scorer and the team-mates running to them, the net behind.
+    const s = match.lastScorer || match.ball;
+    return { match, zoom: 1.4, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 + 3 } };
   }
   if (name === 'attack') {
     // Team 0 on the ball, inside 30 m of goal, the human charging a shot.
@@ -62,6 +64,7 @@ export function stageShot(name, seed, scene, camera) {
     }
     showHuman(match, human);
     human.power = 0.82;
+    human.target = nearestPlayer(match.teams[0], human.aim.x, human.aim.y, match.teams[0].controlled);
     return { match, zoom: 1.45, human, screen: 'play' };
   }
   // cover: a shot in flight toward goal, the whole pitch in view.

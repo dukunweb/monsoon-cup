@@ -3,7 +3,7 @@
 import { PITCH, VIEW } from '../config.js';
 import { buildStadium, drawBoards, drawGoalFrame } from './stadium.js';
 import { createCrowd, drawCrowd } from './crowd.js';
-import { drawAim, drawBall, drawControlMarker, drawPlayer } from './actors.js';
+import { drawAim, drawBall, drawControlMarker, drawPassTarget, drawPlayer } from './actors.js';
 import { createRain, drawRain, drawSplashes } from './weather.js';
 import { drawCaption, drawControls, drawGoalBanner, drawHalftime, drawRadar, drawScoreboard, showsControls } from './hud.js';
 import { humanTeam, players, STATE_GOAL } from '../match.js';
@@ -41,6 +41,7 @@ export function drawScene(ctx, scene, match, view) {
   for (const side of [0, 1]) items.push({ y: PITCH.width / 2 + PITCH.goalWidth / 2, draw: () => drawGoalFrame(ctx, side, z) });
   const team = humanTeam(match);
   if (view.human && team && team.controlled) items.push({ y: team.controlled.y - 0.01, draw: () => drawControlMarker(ctx, team.controlled, t) });
+  if (view.human && view.human.target) items.push({ y: view.human.target.y - 0.01, draw: () => drawPassTarget(ctx, view.human.target, t) });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
 

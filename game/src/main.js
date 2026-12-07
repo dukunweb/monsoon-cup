@@ -155,7 +155,7 @@ if (shot) {
   app.match = staged.match;
   camera.targetZoom = staged.zoom;
   camera.zoom = staged.zoom;
-  updateCamera(camera, staged.match.ball, 0, true);
+  updateCamera(camera, staged.focus || staged.match.ball, 0, true);
   camera.shake = camera.shakeX = camera.shakeY = 0;
   const t = staged.match.total;
   drawScene(ctx, scene, staged.match, { camera, t, human: staged.human, hud: true });

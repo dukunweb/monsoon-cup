@@ -4,7 +4,7 @@
 import { PITCH } from '../config.js';
 import { projectRaw } from '../camera.js';
 
-const BODY = 2.3; // players are drawn a little larger than life so kits read on a small screen
+const BODY = 3.0; // players are drawn a little larger than life so kits read on a small screen
 const KEEPER_KITS = ['#25d3c0', '#d6f24a'];
 
 function shade(hex, f) {
@@ -143,6 +143,23 @@ export function drawControlMarker(ctx, p, t) {
   ctx.fillRect(g.x - w / 2, g.y + s * 0.26, w, 3);
   ctx.fillStyle = p.stamina > 0.5 ? '#5ef08a' : p.stamina > 0.25 ? '#ffd24d' : '#ff5a4d';
   ctx.fillRect(g.x - w / 2, g.y + s * 0.26, w * p.stamina, 3);
+}
+
+/** The team-mate a tap of pass would find: a cyan ring that pulses under their feet. */
+export function drawPassTarget(ctx, p, t) {
+  const g = projectRaw(p.x, p.y, 0);
+  const s = g.s * BODY;
+  const k = 1 + Math.sin(t * 7) * 0.08;
+  ctx.strokeStyle = '#5fe3ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(g.x, g.y, s * 0.5 * k, s * 0.16 * k, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = '800 9px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#5fe3ff';
+  ctx.fillText('PASS', g.x, g.y + s * 0.22);
 }
 
 /** The aim: a dashed line from the ball to the target and a ring on the grass where it points. */

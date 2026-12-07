@@ -9,7 +9,7 @@ import { unproject } from './camera.js';
 import { targetGoalX } from './team.js';
 
 export function createHumanState() {
-  return { passHeld: 0, shotHeld: 0, charging: false, passing: false, aim: { x: 0, y: 0 }, power: 0, mouseAim: false };
+  return { target: null, passHeld: 0, shotHeld: 0, charging: false, passing: false, aim: { x: 0, y: 0 }, power: 0, mouseAim: false };
 }
 
 /** The teammate most in line with the aim direction, preferring nearer ones. */
@@ -62,6 +62,7 @@ export function makeHumanControl(state, input, camera) {
 
     if (input.pressed.has('switch') && ball.owner !== p) switchPlayer(match);
     const hasBall = ball.owner === p;
+    state.target = hasBall ? passTarget(p, state.aim.x, state.aim.y) : null;
 
     // Pass: measured on release, so a hold becomes a lofted ball.
     if (input.pressed.has('pass')) {

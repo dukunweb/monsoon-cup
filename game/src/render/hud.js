@@ -23,7 +23,7 @@ export function drawScoreboard(ctx, match) {
   const [a, b] = match.teams;
   const x = 18;
   const y = 16;
-  panel(ctx, x, y, 372, 70, 10);
+  panel(ctx, x, y, 372, 92, 10);
   // Kit chips.
   for (const [team, cx] of [[a, x + 10], [b, x + 206]]) {
     ctx.fillStyle = team.club.shirt;
@@ -41,6 +41,19 @@ export function drawScoreboard(ctx, match) {
   const shown = `${String(Math.min(m, match.half * 45)).padStart(2, '0')}:${String(Math.floor((match.time / match.halfSeconds) * 45 * 60) % 60).padStart(2, '0')}`;
   panel(ctx, x + 284, y + 6, 80, 34, 6, '#1a7bd6');
   text(ctx, over ? `${match.half * 45}+` : shown, x + 324, y + 24, 20, '#fff', 'center', 800);
+  // Possession bar in the two clubs' colours.
+  const pa = match.stats[0].possession;
+  const pb = match.stats[1].possession;
+  const share = pa + pb > 0 ? pa / (pa + pb) : 0.5;
+  const bx = x + 96;
+  const bw = 180;
+  ctx.fillStyle = a.club.shirt;
+  ctx.fillRect(bx, y + 76, bw * share, 6);
+  ctx.fillStyle = b.club.shirt;
+  ctx.fillRect(bx + bw * share, y + 76, bw * (1 - share), 6);
+  text(ctx, `${Math.round(share * 100)}%`, bx - 8, y + 79, 11, '#fff', 'right', 800);
+  text(ctx, `${100 - Math.round(share * 100)}%`, bx + bw + 8, y + 79, 11, '#fff', 'left', 800);
+  text(ctx, 'POSS', x + 12, y + 79, 10, 'rgba(255,255,255,0.6)', 'left', 800);
   text(ctx, match.half === 1 ? '1ST HALF' : '2ND HALF', x + 12, y + 57, 11, 'rgba(255,255,255,0.75)', 'left', 700);
   text(ctx, 'MONSOON CUP · GROUP FINAL', x + 360, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
 }
@@ -63,7 +76,7 @@ export function drawGoalBanner(ctx, match) {
   if (match.state !== STATE_GOAL) return;
   const team = match.teams[match.goalTeam];
   const k = Math.min(1, (3.6 - match.timer) * 3);
-  const y = 150;
+  const y = 520;
   ctx.save();
   ctx.translate(0, y);
   ctx.fillStyle = team.club.shirt;
