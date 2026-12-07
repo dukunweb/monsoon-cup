@@ -8,7 +8,7 @@
 
 It runs in a desktop browser from plain static files: a 2D canvas with a broadcast-style perspective camera, no libraries, and every sound synthesised with Web Audio.
 
-**Controls:** WASD or the arrow keys move · Shift sprints (uses stamina) · the mouse aims · left click or J passes (hold for a lofted ball) · right click, Space or K charges a shot (release to strike, overcharge and it flies high) or slide-tackles when you don't have the ball · Q switches player · 1, 2, 3 pick the team tactic (defend, balanced, high press) · C toggles the zoom · M mutes · P pauses.
+**Controls:** WASD or the arrow keys move · Shift sprints (uses stamina) · the mouse aims · left click or J passes (hold for a lofted ball) · right click, Space or K charges a shot (release to strike, overcharge and it flies high) or slide-tackles when you don't have the ball · Q switches player · 1, 2, 3 pick the team tactic (defend, balanced, high press) · C toggles the zoom · M mutes · O or the gear opens settings (sound, rain, camera, difficulty, length) · P pauses.
 
 ## Run it
 
@@ -16,7 +16,7 @@ It runs in a desktop browser from plain static files: a 2D canvas with a broadca
 node serve.ts   # then open http://localhost:8080
 ```
 
-Screenshot scenes: `?shot=cover|goal|attack|end&seed=1`.
+Screenshot scenes: `?shot=cover|goal|attack|end|title&seed=1`.
 
 ---
 

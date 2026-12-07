@@ -23,7 +23,7 @@ export function createInput(canvas) {
     if (name === 'shoot') input.shootDown = false;
   };
   const actionFor = (code) =>
-    ({ KeyJ: 'pass', KeyK: 'shoot', Space: 'shoot', KeyQ: 'switch', KeyP: 'pause', Escape: 'pause', Enter: 'confirm', KeyC: 'camera', KeyM: 'mute', Digit1: 'tactic-defend', Digit2: 'tactic-balanced', Digit3: 'tactic-press' })[code];
+    ({ KeyJ: 'pass', KeyK: 'shoot', Space: 'shoot', KeyQ: 'switch', KeyP: 'pause', Escape: 'pause', Enter: 'confirm', KeyC: 'camera', KeyM: 'mute', KeyO: 'settings', Digit1: 'tactic-defend', Digit2: 'tactic-balanced', Digit3: 'tactic-press' })[code];
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;

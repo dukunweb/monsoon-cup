@@ -34,7 +34,7 @@ export function drawScene(ctx, scene, match, view) {
   // Which end's fans are home: team 0's crowd sits at the west end in the first half's layout.
   const goalSide = match.state === STATE_GOAL ? match.goalTeam : -1;
   drawCrowd(ctx, scene.crowd, t, match.excite, goalSide);
-  drawSplashes(ctx, scene.rain, t);
+  if (view.rain !== false) drawSplashes(ctx, scene.rain, t);
 
   // Painter's order: the far goal frames sit behind players near them, so everything is sorted by y.
   const items = players(match).map((p) => ({ y: p.y, draw: () => drawPlayer(ctx, p, t) }));
@@ -50,7 +50,7 @@ export function drawScene(ctx, scene, match, view) {
   drawBoards(ctx, PITCH.width + 4.5, -8, PITCH.length + 8, 0.9);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawRain(ctx, scene.rain, t);
+  if (view.rain !== false) drawRain(ctx, scene.rain, t);
   // Floodlit vignette.
   const v = ctx.createRadialGradient(VIEW.width / 2, VIEW.height / 2, 260, VIEW.width / 2, VIEW.height / 2, 820);
   v.addColorStop(0, 'rgba(0,0,0,0)');

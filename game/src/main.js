@@ -7,7 +7,7 @@ import { createHumanState, makeHumanControl } from './human.js';
 import { createCamera, updateCamera } from './camera.js';
 import { createScene, drawScene, refreshCrowd } from './render/scene.js';
 import { stepConfetti } from './render/crowd.js';
-import { drawFulltime, drawTitle, LENGTHS, LEVELS } from './render/screens.js';
+import { drawFulltime, drawGear, drawSettings, drawTitle, LENGTHS, LEVELS } from './render/screens.js';
 import { drawPause } from './render/hud.js';
 import { createAudio, setMuted, unlockAudio } from './audio.js';
 import { consumeEvents } from './effects.js';
@@ -23,6 +23,8 @@ const input = createInput(canvas);
 const audio = createAudio();
 const camera = createCamera();
 const menu = { home: 0, away: 1, level: 'normal', length: 0, focus: 4 };
+// Settings: difficulty and length are shared with the menu; the rest change the match as it runs.
+const settings = { sound: true, rain: true, zoom: true, get level() { return menu.level; }, get length() { return menu.length; } };
 
 const app = {
   mode: 'title',
@@ -45,7 +47,7 @@ function startMatch() {
   refreshCrowd(scene, app.match);
   app.human = createHumanState();
   control = makeHumanControl(app.human, input, camera);
-  camera.targetZoom = CAMERA.playZoom;
+  camera.targetZoom = settings.zoom ? CAMERA.playZoom : 1;
   app.mode = 'match';
   announce(`Kick off: ${app.match.teams[0].club.name} against ${app.match.teams[1].club.name}`);
 }
@@ -68,6 +70,20 @@ function menuAction(action) {
   if (action === 'length') menu.length = (menu.length + 1) % LENGTHS.length;
   if (action === 'start' || action === 'rematch') startMatch();
   if (action === 'menu') toTitle();
+  if (action === 'settings') {
+    app.back = app.mode;
+    app.mode = 'settings';
+  }
+  if (action === 'close') app.mode = app.back || 'title';
+  if (action === 'sound') {
+    settings.sound = !settings.sound;
+    setMuted(audio, !settings.sound);
+  }
+  if (action === 'rain') settings.rain = !settings.rain;
+  if (action === 'zoom') {
+    settings.zoom = !settings.zoom;
+    if (app.back === 'match') camera.targetZoom = settings.zoom ? CAMERA.playZoom : 1;
+  }
   if (action.startsWith('home') || action.startsWith('away')) {
     app.match.teams[0].club = TEAMS[menu.home];
     app.match.teams[1].club = TEAMS[menu.away];
@@ -98,7 +114,8 @@ function titleKeys() {
 
 function update(dt) {
   if (input.pressed.has('click') || input.keys.size > 0) unlockAudio(audio);
-  if (input.pressed.has('mute')) setMuted(audio, !audio.muted);
+  if (input.pressed.has('mute')) menuAction('sound');
+  if (input.pressed.has('settings') && app.mode !== 'settings' && app.mode !== 'fulltime') menuAction('settings');
   if (input.pressed.has('camera') && app.mode === 'match') camera.targetZoom = camera.targetZoom > 1.01 ? 1 : CAMERA.playZoom;
   const m = app.match;
   if (app.mode === 'title') {
@@ -106,7 +123,12 @@ function update(dt) {
     clickRegions();
     stepMatch(m, dt);
     consumeEvents(m, scene, camera, null);
+  } else if (app.mode === 'settings') {
+    clickRegions();
+    if (input.pressed.has('pause') || input.pressed.has('confirm')) menuAction('close');
+    return;
   } else if (app.mode === 'match') {
+    if (clickRegions()) return;
     if (input.pressed.has('pause')) {
       app.mode = 'paused';
       return;
@@ -130,11 +152,13 @@ function update(dt) {
 
 function render(t) {
   const m = app.match;
-  const humanView = app.mode === 'match' || app.mode === 'paused' ? app.human : null;
-  drawScene(ctx, scene, m, { camera, t, human: humanView, hud: app.mode !== 'title' });
-  if (app.mode === 'title') app.regions = drawTitle(ctx, menu, t);
-  else if (app.mode === 'fulltime') app.regions = drawFulltime(ctx, m, t);
-  else app.regions = [];
+  const under = app.mode === 'settings' ? app.back : app.mode;
+  const humanView = under === 'match' || under === 'paused' ? app.human : null;
+  drawScene(ctx, scene, m, { camera, t, human: humanView, hud: under !== 'title', rain: settings.rain });
+  if (under === 'title') app.regions = drawTitle(ctx, menu, t);
+  else if (under === 'fulltime') app.regions = drawFulltime(ctx, m, t);
+  else app.regions = [drawGear(ctx, VIEW.width - 230, 44)];
+  if (app.mode === 'settings') app.regions = drawSettings(ctx, settings);
   if (app.mode === 'paused') drawPause(ctx);
 }
 
@@ -158,8 +182,12 @@ if (shot) {
   updateCamera(camera, staged.focus || staged.match.ball, 0, true);
   camera.shake = camera.shakeX = camera.shakeY = 0;
   const t = staged.match.total;
-  drawScene(ctx, scene, staged.match, { camera, t, human: staged.human, hud: true });
+  if (staged.menu) Object.assign(menu, staged.menu);
+  drawScene(ctx, scene, staged.match, { camera, t, human: staged.human, hud: staged.screen !== 'title', rain: true });
+  if (staged.screen === 'title') drawTitle(ctx, menu, 0);
+  if (staged.screen === 'play') drawGear(ctx, VIEW.width - 230, 44);
   if (staged.screen === 'end') drawFulltime(ctx, staged.match, 0);
+  if (params.get('panel') === 'settings') drawSettings(ctx, settings);
   document.body.dataset.ready = '1';
 } else {
   let last = performance.now();

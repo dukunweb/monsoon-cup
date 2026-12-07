@@ -2,6 +2,7 @@
 // banner, a radar of the whole pitch and the pause card.
 import { PITCH, VIEW } from '../config.js';
 import { clockMinutes, STATE_GOAL, STATE_HALFTIME } from '../match.js';
+import { drawCrest } from './crest.js';
 
 function panel(ctx, x, y, w, h, r = 8, fill = 'rgba(8,14,26,0.82)') {
   ctx.fillStyle = fill;
@@ -18,35 +19,31 @@ function text(ctx, str, x, y, size, colour = '#fff', align = 'left', weight = 80
   ctx.fillText(str, x, y);
 }
 
-/** Top-left scoreboard: club codes in kit colours, the score, the clock and the half. */
+/** Top-left scoreboard: club crests and codes, the score, the clock and the half. */
 export function drawScoreboard(ctx, match) {
   const [a, b] = match.teams;
   const x = 18;
   const y = 16;
-  panel(ctx, x, y, 372, 92, 10);
-  // Kit chips.
-  for (const [team, cx] of [[a, x + 10], [b, x + 206]]) {
-    ctx.fillStyle = team.club.shirt;
-    ctx.fillRect(cx, y + 10, 8, 26);
-    ctx.fillStyle = team.club.trim;
-    ctx.fillRect(cx + 8, y + 10, 4, 26);
-  }
-  text(ctx, a.club.short, x + 26, y + 23, 22);
-  text(ctx, b.club.short, x + 222, y + 23, 22);
-  panel(ctx, x + 88, y + 6, 106, 34, 6, '#f4f1e6');
-  text(ctx, `${match.score[0]}  –  ${match.score[1]}`, x + 141, y + 24, 24, '#0b1324', 'center', 900);
+  panel(ctx, x, y, 412, 92, 10);
+  // Crests and club codes either side of the score.
+  drawCrest(ctx, a.club, x + 22, y + 24, 34);
+  drawCrest(ctx, b.club, x + 242, y + 24, 34);
+  text(ctx, a.club.short, x + 42, y + 23, 21);
+  text(ctx, b.club.short, x + 262, y + 23, 21);
+  panel(ctx, x + 102, y + 6, 116, 34, 6, '#f4f1e6');
+  text(ctx, `${match.score[0]}  –  ${match.score[1]}`, x + 160, y + 24, 24, '#0b1324', 'center', 900);
   // Clock.
   const m = clockMinutes(match);
   const over = match.time > match.halfSeconds;
   const shown = `${String(Math.min(m, match.half * 45)).padStart(2, '0')}:${String(Math.floor((match.time / match.halfSeconds) * 45 * 60) % 60).padStart(2, '0')}`;
-  panel(ctx, x + 284, y + 6, 80, 34, 6, '#1a7bd6');
-  text(ctx, over ? `${match.half * 45}+` : shown, x + 324, y + 24, 20, '#fff', 'center', 800);
+  panel(ctx, x + 324, y + 6, 80, 34, 6, '#1a7bd6');
+  text(ctx, over ? `${match.half * 45}+` : shown, x + 364, y + 24, 20, '#fff', 'center', 800);
   // Possession bar in the two clubs' colours.
   const pa = match.stats[0].possession;
   const pb = match.stats[1].possession;
   const share = pa + pb > 0 ? pa / (pa + pb) : 0.5;
   const bx = x + 96;
-  const bw = 180;
+  const bw = 220;
   ctx.fillStyle = a.club.shirt;
   ctx.fillRect(bx, y + 76, bw * share, 6);
   ctx.fillStyle = b.club.shirt;
@@ -55,7 +52,7 @@ export function drawScoreboard(ctx, match) {
   text(ctx, `${100 - Math.round(share * 100)}%`, bx + bw + 8, y + 79, 11, '#fff', 'left', 800);
   text(ctx, 'POSS', x + 12, y + 79, 10, 'rgba(255,255,255,0.6)', 'left', 800);
   text(ctx, match.half === 1 ? '1ST HALF' : '2ND HALF', x + 12, y + 57, 11, 'rgba(255,255,255,0.75)', 'left', 700);
-  text(ctx, 'MONSOON CUP · GROUP FINAL', x + 360, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
+  text(ctx, 'MONSOON CUP · GROUP FINAL', x + 400, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
 }
 
 /** Lower-third commentary line. */

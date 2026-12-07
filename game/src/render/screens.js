@@ -1,6 +1,7 @@
 // Full-screen cards: the title menu (pick your club, the opponent, difficulty and match length)
 // drawn over a live computer-vs-computer match, and the full-time report with the goals and stats.
 import { TEAMS, VIEW } from '../config.js';
+import { drawCrest } from './crest.js';
 
 export const LENGTHS = [
   { label: '2 min halves', seconds: 120 },
@@ -66,54 +67,125 @@ function drawLogo(ctx, x, y) {
   text(ctx, 'SIX-A-SIDE FOOTBALL UNDER THE FLOODLIGHTS AND THE RAIN', x, y + 52, 15, '#cfe3ff', 'center', 700);
 }
 
+/** The settings gear: a cog drawn in code, with its click region. */
+export function drawGear(ctx, x, y, r = 18) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(8,14,26,0.85)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e6ecf5';
+  for (let i = 0; i < 8; i += 1) {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-r * 0.16, -r * 0.95, r * 0.32, r * 0.4);
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(8,14,26,1)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  return { x: x - r - 6, y: y - r - 6, w: (r + 6) * 2, h: (r + 6) * 2, action: 'settings' };
+}
+
+/** One side of the match-up: the crest large, the club's name, kit and arrows to change it. */
+function drawClubCard(ctx, club, x, label, key, focused, t) {
+  const y = 212;
+  panel(ctx, x, y, 330, 300, 18, focused ? 'rgba(26,123,214,0.5)' : 'rgba(8,14,26,0.85)');
+  ctx.fillStyle = club.shirt;
+  ctx.fillRect(x, y, 330, 6);
+  ctx.fillStyle = club.trim;
+  ctx.fillRect(x, y + 6, 330, 3);
+  text(ctx, label, x + 165, y + 30, 13, '#9fb4d1', 'center', 800);
+  const bob = Math.sin(t * 2 + x) * 3;
+  drawCrest(ctx, club, x + 165, y + 128 + bob, 140);
+  text(ctx, club.name.toUpperCase(), x + 165, y + 232, 24, '#fff', 'center', 900);
+  drawShirt(ctx, club, x + 140, y + 270, 30);
+  ctx.fillStyle = club.shorts;
+  ctx.fillRect(x + 168, y + 262, 22, 14);
+  text(ctx, '◀', x + 30, y + 128, 34, '#ffe14d');
+  text(ctx, '▶', x + 300, y + 128, 34, '#ffe14d');
+  return [
+    { x, y: y + 88, w: 60, h: 80, action: `${key}-` },
+    { x: x + 270, y: y + 88, w: 60, h: 80, action: `${key}+` },
+  ];
+}
+
 /**
- * The title menu. Returns the clickable regions: { x, y, w, h, action } with actions such as
- * 'home-', 'home+', 'away-', 'away+', 'level', 'length', 'start'.
+ * The title menu: your club on the left, the opponent on the right, VS between, difficulty and
+ * length below, and the settings gear. Returns the clickable regions.
  */
 export function drawTitle(ctx, menu, t) {
   const regions = [];
-  ctx.fillStyle = 'rgba(4,8,16,0.55)';
+  ctx.fillStyle = 'rgba(4,8,16,0.6)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-  drawLogo(ctx, VIEW.width / 2, 120);
-  const rows = [
-    ['YOUR CLUB', 'home'],
-    ['OPPONENT', 'away'],
-  ];
-  rows.forEach(([label, key], i) => {
-    const y = 240 + i * 120;
-    const club = TEAMS[menu[key]];
-    const focus = menu.focus === i;
-    panel(ctx, 340, y - 48, 600, 100, 14, focus ? 'rgba(26,123,214,0.55)' : 'rgba(8,14,26,0.82)');
-    text(ctx, label, 380, y - 30, 12, '#9fb4d1', 'left', 800);
-    drawShirt(ctx, club, 640 - 150, y + 8, 50);
-    text(ctx, club.name.toUpperCase(), 540, y + 8, 26, '#fff', 'left', 900);
-    text(ctx, '◀', 380, y + 8, 30, '#ffe14d');
-    text(ctx, '▶', 900, y + 8, 30, '#ffe14d');
-    regions.push({ x: 350, y: y - 20, w: 60, h: 56, action: `${key}-` });
-    regions.push({ x: 870, y: y - 20, w: 60, h: 56, action: `${key}+` });
-  });
+  drawLogo(ctx, VIEW.width / 2, 100);
+  regions.push(...drawClubCard(ctx, TEAMS[menu.home], 150, 'YOUR CLUB', 'home', menu.focus === 0, t));
+  regions.push(...drawClubCard(ctx, TEAMS[menu.away], 800, 'OPPONENT', 'away', menu.focus === 1, t));
+  ctx.save();
+  ctx.translate(640, 350);
+  ctx.rotate(-0.08);
+  ctx.font = 'italic 900 72px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#0b1324';
+  ctx.strokeText('VS', 0, 0);
+  ctx.fillStyle = '#ffe14d';
+  ctx.fillText('VS', 0, 0);
+  ctx.restore();
+  text(ctx, 'ESTADIO MONZÓN · 21:30 · HEAVY RAIN', 640, 410, 12, '#cfe3ff', 'center', 700);
   const opts = [
-    [`DIFFICULTY: ${menu.level.toUpperCase()}`, 'level', 2],
-    [`LENGTH: ${LENGTHS[menu.length].label.toUpperCase()}`, 'length', 3],
+    [`DIFFICULTY: ${menu.level.toUpperCase()}`, 'level', 2, 492],
+    [`LENGTH: ${LENGTHS[menu.length].label.toUpperCase()}`, 'length', 3, 492],
   ];
   opts.forEach(([label, action, idx], i) => {
     const x = 340 + i * 306;
-    panel(ctx, x, 432, 294, 48, 12, menu.focus === idx ? 'rgba(26,123,214,0.55)' : 'rgba(8,14,26,0.82)');
-    text(ctx, label, x + 147, 456, 16, '#fff');
-    regions.push({ x, y: 432, w: 294, h: 48, action });
+    panel(ctx, x, 532, 294, 44, 12, menu.focus === idx ? 'rgba(26,123,214,0.55)' : 'rgba(8,14,26,0.85)');
+    text(ctx, label, x + 147, 554, 15, '#fff');
+    regions.push({ x, y: 532, w: 294, h: 44, action });
   });
   const pulse = 1 + Math.sin(t * 4) * 0.03;
   ctx.save();
-  ctx.translate(640, 530);
+  ctx.translate(640, 620);
   ctx.scale(pulse, pulse);
-  panel(ctx, -150, -30, 300, 60, 30, menu.focus === 4 ? '#ffe14d' : '#ffcf3f');
+  panel(ctx, -150, -28, 300, 56, 28, menu.focus === 4 ? '#ffe14d' : '#ffcf3f');
   text(ctx, 'KICK OFF ▸', 0, 1, 26, '#0b1324', 'center', 900);
   ctx.restore();
-  regions.push({ x: 490, y: 500, w: 300, h: 60, action: 'start' });
-  text(ctx, '↑↓ choose · ←→ change · ENTER or click to play', 640, 590, 14, '#cfd8e6', 'center', 600);
-  panel(ctx, 220, 620, 840, 70, 12, 'rgba(8,14,26,0.75)');
-  text(ctx, 'WASD move · SHIFT sprint (uses stamina) · MOUSE aim · LEFT CLICK / J: pass, hold for a lofted ball', 640, 642, 13, '#e6ecf5', 'center', 600);
-  text(ctx, 'RIGHT CLICK / SPACE / K: hold to charge a shot, release to strike · without the ball: slide tackle · Q switch player', 640, 666, 13, '#e6ecf5', 'center', 600);
+  regions.push({ x: 490, y: 592, w: 300, h: 56, action: 'start' });
+  text(ctx, '←→ change club · ↑↓ choose · ENTER or click to play · O settings', 640, 678, 13, '#cfd8e6', 'center', 600);
+  regions.push(drawGear(ctx, VIEW.width - 44, 44));
+  return regions;
+}
+
+/** The settings card: sound, rain, camera, difficulty and match length, each a click to change. */
+export function drawSettings(ctx, settings) {
+  const regions = [];
+  ctx.fillStyle = 'rgba(4,8,16,0.7)';
+  ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+  panel(ctx, 390, 120, 500, 470, 18);
+  text(ctx, 'SETTINGS', 640, 162, 28, '#ffe14d', 'center', 900);
+  const rows = [
+    ['SOUND', settings.sound ? 'ON' : 'OFF', 'sound'],
+    ['RAIN', settings.rain ? 'ON' : 'OFF', 'rain'],
+    ['CAMERA', settings.zoom ? 'FOLLOW (ZOOMED)' : 'WHOLE PITCH', 'zoom'],
+    ['DIFFICULTY', settings.level.toUpperCase(), 'level'],
+    ['MATCH LENGTH', LENGTHS[settings.length].label.toUpperCase(), 'length'],
+  ];
+  rows.forEach(([label, value, action], i) => {
+    const y = 200 + i * 62;
+    panel(ctx, 420, y, 440, 50, 12, 'rgba(255,255,255,0.07)');
+    text(ctx, label, 440, y + 25, 15, '#9fb4d1', 'left', 800);
+    panel(ctx, 640, y + 8, 200, 34, 17, value === 'OFF' ? 'rgba(255,255,255,0.15)' : '#1a7bd6');
+    text(ctx, value, 740, y + 25, 13, '#fff', 'center', 900);
+    regions.push({ x: 420, y, w: 440, h: 50, action });
+  });
+  panel(ctx, 565, 520, 150, 44, 22, '#ffcf3f');
+  text(ctx, 'DONE', 640, 543, 18, '#0b1324', 'center', 900);
+  regions.push({ x: 565, y: 520, w: 150, h: 44, action: 'close' });
   return regions;
 }
 
@@ -134,8 +206,8 @@ export function drawFulltime(ctx, match, t) {
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   panel(ctx, 290, 40, 700, 640, 18);
   text(ctx, 'FULL TIME', 640, 82, 30, '#ffe14d', 'center', 900);
-  drawShirt(ctx, a.club, 400, 160, 70);
-  drawShirt(ctx, b.club, 880, 160, 70);
+  drawCrest(ctx, a.club, 400, 156, 92);
+  drawCrest(ctx, b.club, 880, 156, 92);
   text(ctx, `${match.score[0]}  –  ${match.score[1]}`, 640, 160, 64, '#fff', 'center', 900);
   text(ctx, a.club.name, 400, 222, 16, '#fff', 'center', 800);
   text(ctx, b.club.name, 880, 222, 16, '#fff', 'center', 800);

@@ -1,4 +1,4 @@
-// The screenshot scenes behind ?shot=cover|goal|attack|end. Each one plays a real computer-vs-
+// The screenshot scenes behind ?shot=cover|goal|attack|end|title. Each one plays a real computer-vs-
 // computer match forward from a seed with the game's own rules, stops at the moment the scene asks
 // for (a shot in flight, a goal, an attack, the final whistle) and shows that frame, so the same
 // seed always gives the same picture.
@@ -33,6 +33,13 @@ function showHuman(match, human) {
  */
 export function stageShot(name, seed, scene, camera) {
   const half = name === 'end' ? 60 : 150;
+  if (name === 'title') {
+    // The menu over a computer-vs-computer match between the two clubs on show.
+    const demo = createMatch({ home: 2, away: 3, human: -1, halfSeconds: 600, seed });
+    scene.refresh(demo);
+    for (let i = 0; i < 20 / STEP; i += 1) advance(demo, scene, camera);
+    return { match: demo, zoom: 1, human: null, screen: 'title', menu: { home: 2, away: 3 } };
+  }
   const match = createMatch({ home: 0, away: 1, human: -1, difficulty: 'normal', halfSeconds: half, seed });
   scene.refresh(match);
   const human = createHumanState();
