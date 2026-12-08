@@ -1,9 +1,10 @@
 // The Monsoon Cup itself: four clubs, two semi-finals and a final. You play your ties; the other
 // tie is played out by the computer with the game's own rules (a fast, unseen match), so its
 // score comes from real football rather than a dice roll. Every tie needs a winner, so level games
-// go to a golden goal.
+// go to a penalty shoot-out.
 import { STEP } from './config.js';
 import { createMatch, isOver, stepMatch } from './match.js';
+import { shootoutGoals } from './shootout.js';
 
 export const STAGES = ['SEMI-FINAL', 'FINAL'];
 
@@ -30,15 +31,19 @@ export function yourTie(cup) {
   return tie.a === cup.you || tie.b === cup.you ? tie : null;
 }
 
-function settle(tie, score, goldenGoal) {
+/** Records a finished tie; `pens` is the shoot-out tally when there was one. */
+function settle(tie, score, pens) {
   tie.score = score.slice();
-  tie.goldenGoal = goldenGoal;
-  tie.winner = score[0] > score[1] ? tie.a : tie.b;
+  tie.pens = pens;
+  const [a, b] = pens || score;
+  tie.winner = a > b ? tie.a : tie.b;
 }
 
+/** The match's shoot-out tally, or null. */
+const pensOf = (m) => (m.shootout && m.shootout.winner !== null ? shootoutGoals(m.shootout) : null);
+
 /**
- * Plays a computer-vs-computer tie to the end, unseen. Half-length matches keep it quick; if the
- * golden goal still has not come after a minute, the side with more shots goes through.
+ * Plays a computer-vs-computer tie to the end, unseen, shoot-out and all. Short halves keep it quick.
  */
 export function simulateTie(tie, seed) {
   const m = createMatch({ home: tie.a, away: tie.b, human: -1, halfSeconds: 45, seed, knockout: true });
@@ -46,8 +51,7 @@ export function simulateTie(tie, seed) {
     stepMatch(m);
     m.events.length = 0;
   }
-  if (m.score[0] === m.score[1]) m.score[m.stats[0].shots >= m.stats[1].shots ? 0 : 1] += 1;
-  settle(tie, m.score, m.half === 3);
+  settle(tie, m.score, pensOf(m));
   return m;
 }
 
@@ -56,8 +60,8 @@ export function advanceCup(cup, match, seed) {
   const tie = yourTie(cup);
   if (tie) {
     // Your club is always team 0 on the pitch, so turn the score round if you are listed second.
-    const score = tie.a === cup.you ? match.score : [match.score[1], match.score[0]];
-    settle(tie, score, match.half === 3);
+    const flip = (pair) => (pair && tie.a !== cup.you ? [pair[1], pair[0]] : pair);
+    settle(tie, flip(match.score), flip(pensOf(match)));
   }
   if (cup.round === 0) {
     simulateTie(cup.ties[1], seed);

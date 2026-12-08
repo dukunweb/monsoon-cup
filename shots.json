@@ -1,6 +1,6 @@
 [
   { "name": "1-match.jpg", "query": "?shot=cover&seed=1" },
   { "name": "2-replay.jpg", "query": "?shot=replay&seed=2" },
-  { "name": "3-cup.jpg", "query": "?shot=cup&seed=21" },
-  { "name": "4-fulltime.jpg", "query": "?shot=end&seed=5" }
+  { "name": "3-penalties.jpg", "query": "?shot=pens&seed=4" },
+  { "name": "4-cup.jpg", "query": "?shot=cup&seed=7" }
 ]

@@ -1,4 +1,4 @@
-// The screenshot scenes behind ?shot=cover|goal|replay|attack|end|title|cup. Each one plays a real computer-vs-
+// The screenshot scenes behind ?shot=cover|goal|replay|pens|attack|end|title|cup. Each one plays a real computer-vs-
 // computer match forward from a seed with the game's own rules, stops at the moment the scene asks
 // for (a shot in flight, a goal, an attack, the final whistle) and shows that frame, so the same
 // seed always gives the same picture.
@@ -56,6 +56,19 @@ export function stageShot(name, seed, scene, camera) {
     scene.refresh(demo);
     for (let i = 0; i < 12 / STEP; i += 1) advance(demo, scene, camera);
     return { match: demo, zoom: 1, human: null, screen: 'cup', cup };
+  }
+  if (name === 'pens') {
+    // A cup semi-final gone to penalties: the next taker on the spot, the tally up top.
+    const tie = createMatch({ home: 0, away: 1, human: -1, halfSeconds: 45, seed, knockout: true });
+    tie.stage = 'SEMI-FINAL';
+    scene.refresh(tie);
+    for (let i = 0; i < 300 / STEP; i += 1) {
+      advance(tie, scene, camera);
+      const so = tie.shootout;
+      if (so && so.kicks[0].length + so.kicks[1].length >= 7 && tie.state === 'restart' && tie.timer < 0.3) break;
+    }
+    camera.shake = 0;
+    return { match: tie, zoom: 1.7, human: null, screen: 'play', focus: { x: 88, y: 30 } };
   }
   const match = createMatch({ home: 0, away: 1, human: -1, difficulty: 'normal', halfSeconds: half, seed });
   scene.refresh(match);

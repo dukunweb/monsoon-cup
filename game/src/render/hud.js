@@ -37,7 +37,7 @@ export function drawScoreboard(ctx, match) {
   const over = match.time > match.halfSeconds;
   const shown = `${String(Math.min(m, match.half * 45)).padStart(2, '0')}:${String(Math.floor((match.time / match.halfSeconds) * 45 * 60) % 60).padStart(2, '0')}`;
   panel(ctx, x + 324, y + 6, 80, 34, 6, '#1a7bd6');
-  const clock = match.half === 3 ? 'GG' : over ? `${match.half * 45}+` : shown;
+  const clock = match.shootout ? 'PENS' : over ? `${match.half * 45}+` : shown;
   text(ctx, clock, x + 364, y + 24, 20, '#fff', 'center', 800);
   // Possession bar in the two clubs' colours.
   const pa = match.stats[0].possession;
@@ -52,8 +52,8 @@ export function drawScoreboard(ctx, match) {
   text(ctx, `${Math.round(share * 100)}%`, bx - 8, y + 79, 11, '#fff', 'right', 800);
   text(ctx, `${100 - Math.round(share * 100)}%`, bx + bw + 8, y + 79, 11, '#fff', 'left', 800);
   text(ctx, 'POSS', x + 12, y + 79, 10, 'rgba(255,255,255,0.6)', 'left', 800);
-  const halfLabel = ['1ST HALF', '2ND HALF', 'GOLDEN GOAL'][match.half - 1];
-  text(ctx, halfLabel, x + 12, y + 57, 11, match.half === 3 ? '#ffe14d' : 'rgba(255,255,255,0.75)', 'left', 700);
+  const halfLabel = match.shootout ? 'SHOOT-OUT' : match.half === 1 ? '1ST HALF' : '2ND HALF';
+  text(ctx, halfLabel, x + 12, y + 57, 11, match.shootout ? '#ffe14d' : 'rgba(255,255,255,0.75)', 'left', 700);
   text(ctx, `MONSOON CUP · ${match.stage || 'FRIENDLY'}`, x + 400, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
 }
 
@@ -145,3 +145,45 @@ export function drawHalftime(ctx, match) {
   text(ctx, `${a.club.name} ${match.score[0]} – ${match.score[1]} ${b.club.name}`, VIEW.width / 2, 365, 16, '#fff', 'center', 700);
 }
 
+
+/** The shoot-out tally, top centre: each club's crest and a mark for every kick (scored, missed, to come). */
+export function drawShootout(ctx, match) {
+  const so = match.shootout;
+  if (!so) return;
+  const slots = Math.max(5, so.kicks[0].length, so.kicks[1].length);
+  const w = 150 + slots * 34;
+  const x = VIEW.width / 2 - w / 2;
+  const y = 150;
+  panel(ctx, x, y, w, 104, 12);
+  text(ctx, 'PENALTY SHOOT-OUT', VIEW.width / 2, y + 15, 12, '#ffe14d', 'center', 900);
+  match.teams.forEach((t, row) => {
+    const ry = y + 44 + row * 38;
+    drawCrest(ctx, t.club, x + 26, ry, 28);
+    text(ctx, t.club.short, x + 46, ry, 16, '#fff', 'left', 900);
+    for (let i = 0; i < slots; i += 1) {
+      const cx = x + 118 + i * 34;
+      const kick = so.kicks[row][i];
+      const next = so.winner === null && row === so.turn && i === so.kicks[row].length;
+      ctx.beginPath();
+      ctx.arc(cx, ry, 11, 0, Math.PI * 2);
+      ctx.fillStyle = kick === true ? '#2fbf5b' : kick === false ? '#d8312a' : 'rgba(255,255,255,0.12)';
+      ctx.fill();
+      if (next) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffe14d';
+        ctx.stroke();
+      }
+      if (kick !== undefined) text(ctx, kick ? '✓' : '✕', cx, ry + 1, 13, '#fff', 'center', 900);
+    }
+    const goals = so.kicks[row].filter(Boolean).length;
+    text(ctx, String(goals), x + w - 18, ry, 22, '#fff', 'right', 900);
+  });
+}
+
+/** When you are in goal for a kick: how to pick your dive, and the choice so far. */
+export function drawDivePrompt(ctx, match) {
+  const so = match.shootout;
+  const label = so.guess < 0 ? 'DIVE: UP ▲' : so.guess > 0 ? 'DIVE: DOWN ▼' : 'STAY IN THE MIDDLE';
+  panel(ctx, VIEW.width / 2 - 210, 266, 420, 40, 20, 'rgba(26,123,214,0.9)');
+  text(ctx, `YOU'RE IN GOAL · ↑ / ↓ TO PICK A SIDE · ${label}`, VIEW.width / 2, 286, 13, '#fff', 'center', 900);
+}

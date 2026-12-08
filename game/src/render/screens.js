@@ -2,6 +2,7 @@
 // drawn over a live computer-vs-computer match, and the full-time report with the goals and stats.
 import { TEAMS, VIEW } from '../config.js';
 import { drawCrest } from './crest.js';
+import { shootoutGoals } from '../shootout.js';
 
 export const LENGTHS = [
   { label: '2 min halves', seconds: 120 },
@@ -212,7 +213,9 @@ export function drawFulltime(ctx, match, t) {
   text(ctx, `${match.score[0]}  –  ${match.score[1]}`, 640, 160, 64, '#fff', 'center', 900);
   text(ctx, a.club.name, 400, 222, 16, '#fff', 'center', 800);
   text(ctx, b.club.name, 880, 222, 16, '#fff', 'center', 800);
-  const winner = match.score[0] === match.score[1] ? 'A DRAW IN THE RAIN' : `${match.teams[match.score[0] > match.score[1] ? 0 : 1].club.name.toUpperCase()} WIN${match.half === 3 ? ' ON A GOLDEN GOAL' : ''}`;
+  const so = match.shootout;
+  const pens = so && so.winner !== null ? shootoutGoals(so) : null;
+  const winner = pens ? `${match.teams[so.winner].club.name.toUpperCase()} WIN ${Math.max(...pens)}–${Math.min(...pens)} ON PENALTIES` : match.score[0] === match.score[1] ? 'A DRAW IN THE RAIN' : `${match.teams[match.score[0] > match.score[1] ? 0 : 1].club.name.toUpperCase()} WIN`;
   if (match.stage) text(ctx, match.stage, 640, 112, 13, '#9fb4d1', 'center', 800);
   text(ctx, winner, 640, 222, 13, '#9fb4d1', 'center', 800);
   // Scorers, each under their club.

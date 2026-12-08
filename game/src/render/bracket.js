@@ -92,7 +92,7 @@ function drawTie(ctx, tie, x, y, w, you, label) {
     }
     ctx.globalAlpha = 1;
   });
-  if (tie.goldenGoal) text(ctx, 'GOLDEN GOAL', x + w, y - 14, 11, '#ffe14d', 'right', 900);
+  if (tie.pens) text(ctx, `PENALTIES ${tie.pens[0]}–${tie.pens[1]}`, x + w, y - 14, 11, '#ffe14d', 'right', 900);
 }
 
 /** A bracket line from a tie's winner across to the next round. */

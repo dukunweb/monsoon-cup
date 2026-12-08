@@ -16,6 +16,7 @@ import { ballPath, withFrame } from './replay.js';
 import { drawBallPath, drawReplayOverlay } from './render/replayview.js';
 import { advanceCup, createCup, yourTie } from './cup.js';
 import { drawBracket } from './render/bracket.js';
+import { humanSaving } from './shootout.js';
 
 const canvas = document.getElementById('game');
 canvas.width = VIEW.width;
@@ -195,6 +196,11 @@ function update(dt) {
     if (input.pressed.has('pause')) {
       app.mode = 'paused';
       return;
+    }
+    if (humanSaving(m)) {
+      // In goal for a shoot-out kick: up or down picks the side to dive, nothing stays central.
+      const k = input.keys;
+      m.shootout.guess = k.has('ArrowUp') || k.has('KeyW') ? -1 : k.has('ArrowDown') || k.has('KeyS') ? 1 : m.shootout.guess;
     }
     stepMatch(m, dt, control);
     consumeEvents(m, scene, camera, audio);
