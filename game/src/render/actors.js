@@ -4,7 +4,7 @@
 import { PITCH } from '../config.js';
 import { projectRaw } from '../camera.js';
 
-const BODY = 3.0; // players are drawn a little larger than life so kits read on a small screen
+const BODY = 3.5; // players are drawn a little larger than life so kits read on a small screen
 const KEEPER_KITS = ['#25d3c0', '#d6f24a'];
 
 function shade(hex, f) {
@@ -20,48 +20,9 @@ export function drawShadow(ctx, x, y, rx, ry, alpha = 0.35) {
   ctx.fill();
 }
 
-/** One footballer, drawn standing (or sliding, diving, celebrating) at their feet's screen point. */
-export function drawPlayer(ctx, p, t) {
-  const g = projectRaw(p.x, p.y, 0);
-  const s = g.s * BODY;
+/** The figure itself, feet at the origin, facing +x: legs, shorts, arms, shirt, head. */
+function drawBody(ctx, p, s, swing, shirt, away) {
   const club = p.team.club;
-  const shirt = p.role === 'GK' ? KEEPER_KITS[p.team.index] : club.shirt;
-  const flip = Math.cos(p.facing) < 0 ? -1 : 1;
-  const away = Math.sin(p.facing) < -0.35; // running toward the far side: we see their back
-  drawShadow(ctx, g.x + s * 0.15, g.y, s * 0.42, s * 0.12);
-  // A ring in the club's trim colour under every player, so the sides read at a glance.
-  ctx.strokeStyle = p.team.club.trim;
-  ctx.globalAlpha = 0.75;
-  ctx.lineWidth = Math.max(1.2, s * 0.05);
-  ctx.beginPath();
-  ctx.ellipse(g.x, g.y, s * 0.34, s * 0.11, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-  if (p.pressing && p.stun <= 0) {
-    ctx.font = `800 ${Math.max(8, Math.round(s * 0.2))}px system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    const w = s * 0.62;
-    ctx.fillStyle = '#e8392f';
-    ctx.fillRect(g.x - w / 2, g.y - s * 1.62, w, s * 0.24);
-    ctx.fillStyle = '#fff';
-    ctx.fillText('PRESS', g.x, g.y - s * 1.39);
-  }
-
-  ctx.save();
-  ctx.translate(g.x, g.y);
-  const lying = p.slide > 0 || p.dive > 0 || (p.stun > 0.3 && p.role !== 'GK');
-  if (lying) {
-    ctx.rotate(flip * (p.dive > 0 ? -1.25 : -1.35));
-    ctx.translate(0, p.dive > 0 ? -s * 0.5 : 0);
-  }
-  if (flip < 0) ctx.scale(-1, 1);
-
-  const speed = Math.hypot(p.vx, p.vy);
-  const swing = Math.sin(p.run) * Math.min(1, speed / 5) * 0.55;
-  const jump = p.celebrate > 0 ? Math.abs(Math.sin(t * 8 + p.slot)) * s * 0.35 : 0;
-  ctx.translate(0, -jump);
-
   // Legs and socks.
   ctx.lineCap = 'round';
   for (const [k, sw] of [[0, swing], [1, -swing]]) {
@@ -120,6 +81,59 @@ export function drawPlayer(ctx, p, t) {
   ctx.beginPath();
   ctx.arc(away ? s * 0.02 : -s * 0.01, -s * 1.19, s * 0.13, Math.PI * (away ? 0.9 : 1.05), Math.PI * (away ? 2.1 : 2.05));
   ctx.fill();
+}
+
+/** One footballer, drawn standing (or sliding, diving, celebrating) at their feet's screen point. */
+export function drawPlayer(ctx, p, t) {
+  const g = projectRaw(p.x, p.y, 0);
+  const s = g.s * BODY;
+  const club = p.team.club;
+  const shirt = p.role === 'GK' ? KEEPER_KITS[p.team.index] : club.shirt;
+  const flip = Math.cos(p.facing) < 0 ? -1 : 1;
+  const away = Math.sin(p.facing) < -0.35; // running toward the far side: we see their back
+  const lying = p.slide > 0 || p.dive > 0 || (p.stun > 0.3 && p.role !== 'GK');
+  const swing = Math.sin(p.run) * Math.min(1, Math.hypot(p.vx, p.vy) / 5) * 0.55;
+  // The monsoon has soaked the turf: each player stands on a dim, squashed mirror image of themselves.
+  if (!lying) {
+    ctx.save();
+    ctx.globalAlpha = 0.26;
+    ctx.translate(g.x, g.y + s * 0.02);
+    ctx.scale(flip, -0.5);
+    drawBody(ctx, p, s, swing, shirt, away);
+    ctx.restore();
+  }
+  drawShadow(ctx, g.x + s * 0.15, g.y, s * 0.42, s * 0.12);
+  // A ring in the club's trim colour under every player, so the sides read at a glance.
+  ctx.strokeStyle = p.team.club.trim;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = Math.max(1.2, s * 0.05);
+  ctx.beginPath();
+  ctx.ellipse(g.x, g.y, s * 0.34, s * 0.11, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  if (p.pressing && p.stun <= 0) {
+    ctx.font = `800 ${Math.max(8, Math.round(s * 0.2))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const w = s * 0.62;
+    ctx.fillStyle = '#e8392f';
+    // Under the feet, so it never covers the name over the player you steer.
+    ctx.fillRect(g.x - w / 2, g.y + s * 0.16, w, s * 0.24);
+    ctx.fillStyle = '#fff';
+    ctx.fillText('PRESS', g.x, g.y + s * 0.39);
+  }
+
+  const jump = p.celebrate > 0 ? Math.abs(Math.sin(t * 8 + p.slot)) * s * 0.35 : 0;
+
+  ctx.save();
+  ctx.translate(g.x, g.y);
+  if (lying) {
+    ctx.rotate(flip * (p.dive > 0 ? -1.25 : -1.35));
+    ctx.translate(0, p.dive > 0 ? -s * 0.5 : 0);
+  }
+  if (flip < 0) ctx.scale(-1, 1);
+  ctx.translate(0, -jump);
+  drawBody(ctx, p, s, swing, shirt, away);
   ctx.restore();
 
   if (p.yellows > 0 && !lying) {

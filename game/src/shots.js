@@ -2,7 +2,7 @@
 // computer match forward from a seed with the game's own rules, stops at the moment the scene asks
 // for (a shot in flight, a goal, an attack, the final whistle) and shows that frame, so the same
 // seed always gives the same picture.
-import { STEP } from './config.js';
+import { CAMERA, STEP } from './config.js';
 import { createMatch, isOver, players, stepMatch } from './match.js';
 import { consumeEvents } from './effects.js';
 import { stepConfetti } from './render/crowd.js';
@@ -116,15 +116,15 @@ export function stageShot(name, seed, scene, camera) {
     human.target = nearestPlayer(match.teams[0], human.aim.x, human.aim.y, match.teams[0].controlled);
     return { match, zoom: 1.45, human, screen: 'play' };
   }
-  // cover: the whole pitch, team 0 attacking with a defender pressing, the human charging a shot.
+  // cover: the broadcast view as you play it, team 0 attacking with a defender pressing, the human charging a shot.
   for (let i = 0; i < maxSteps; i += 1) {
     advance(match, scene, camera);
     const o = match.ball.owner;
-    if (match.total > 40 && match.state === 'play' && o && o.team.index === 0 && o.role !== 'GK' && o.stun <= 0 && Math.abs(targetGoalX(o.team) - o.x) < 34 && players(match).some((p) => p.pressing && Math.hypot(p.x - o.x, p.y - o.y) < 6)) break;
+    if (match.total > 40 && match.state === 'play' && o && o.team.index === 0 && o.role !== 'GK' && o.stun <= 0 && o.slide <= 0 && Math.abs(targetGoalX(o.team) - o.x) < 34 && players(match).some((p) => p.pressing && Math.hypot(p.x - o.x, p.y - o.y) < 6)) break;
   }
   showHuman(match, human);
   human.power = 0.7;
   human.target = nearestPlayer(match.teams[0], human.aim.x, human.aim.y, match.teams[0].controlled);
   for (const p of players(match)) p.celebrate = 0;
-  return { match, zoom: 1, human, screen: 'play' };
+  return { match, zoom: CAMERA.playZoom, human, screen: 'play' };
 }

@@ -4,6 +4,7 @@
 import { PITCH, VIEW } from '../config.js';
 import { projectRaw } from '../camera.js';
 import { makeRandom } from '../math.js';
+import { drawWetPitch } from './weather.js';
 
 const SCALE = 2;
 const L = PITCH.length;
@@ -262,6 +263,7 @@ export function buildStadium() {
   drawFloodlights(ctx);
   drawStands(ctx);
   drawGrass(ctx);
+  drawWetPitch(ctx);
   drawMarkings(ctx);
   drawBoards(ctx, -4.2, -8, L + 8);
   drawFlags(ctx);
