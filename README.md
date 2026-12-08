@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/dukunweb/monsoon-cup/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/dukunweb/monsoon-cup/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Monsoon Cup** is a six-a-side football game played under floodlights in the monsoon rain: the drops glow as they fall through the floodlight beams, water stands in puddles that ring with every drop, and the soaked turf mirrors each player. Pick one of four invented clubs (Harbor Herons, Volcano Vipers, Tea Hill Monks, Night Market Kites), then play a friendly or the **Monsoon Cup** (semi-final and final against the other clubs, level ties settled by a **penalty shoot-out** where you take the kicks and pick your keeper's dive, the other semi played out by the engine itself), each match with two halves, a clock, throw-ins, corners, goal kicks, diving keepers, slide tackles that the referee judges (free kicks, penalties and yellow cards), team tactics you switch mid-match, a crowd of thousands that roars and throws confetti when you score, a slow-motion **goal replay** with the ball's path drawn on the grass, and a full-time report with the stats.
+**Monsoon Cup** is a six-a-side football game played under floodlights in the monsoon rain: the drops glow as they fall through the floodlight beams, water stands in puddles that ring with every drop, the soaked turf mirrors each player, and slides, dives, skidding balls and celebrations throw up spray. Pick one of four invented clubs (Harbor Herons, Volcano Vipers, Tea Hill Monks, Night Market Kites), then play a friendly or the **Monsoon Cup** (semi-final and final against the other clubs, level ties settled by a **penalty shoot-out** where you take the kicks and pick your keeper's dive, the other semi played out by the engine itself), each match with two halves, a clock, throw-ins, corners, goal kicks, diving keepers, slide tackles that the referee judges (free kicks, penalties and yellow cards), team tactics you switch mid-match, a crowd of thousands that roars and throws confetti when you score, a slow-motion **goal replay** with the ball's path drawn on the grass, and a full-time report with the team stats, a rating out of ten for every player and the man of the match.
 
 It runs in a desktop browser from plain static files: a 2D canvas with a broadcast-style perspective camera, no libraries, and every sound synthesised with Web Audio.
 
@@ -24,7 +24,7 @@ Screenshot scenes: `?shot=cover|goal|replay|pens|attack|end|title|cup&seed=1`.
 node --test tests/
 ```
 
-Seventeen tests on the ball physics, the camera, whole computer-vs-computer matches (they end, the score matches the goals, a seed always replays the same match), the shoot-out rules, the cup from the semi-finals to a champion, and goal replays leaving the live match untouched.
+Twenty-one tests on the ball physics, the camera, whole computer-vs-computer matches (they end, the score matches the goals, a seed always replays the same match), the shoot-out rules, the cup from the semi-finals to a champion, goal replays leaving the live match untouched, and player ratings (tallies that add up to the team stats, a shoot-out that leaves them alone, the award going to the best-rated player).
 
 ---
 

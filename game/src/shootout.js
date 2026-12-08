@@ -14,7 +14,7 @@ export const STATE_PENS_WAIT = 'pens-wait';
 
 /** Level at full time in a cup tie: line everyone up for the shoot-out. */
 export function startShootout(match) {
-  match.shootout = { kicks: [[], []], log: [], how: null, turn: 0, guess: 0, flight: 0, winner: null, stats: match.stats.map((s) => ({ ...s })) };
+  match.shootout = { kicks: [[], []], log: [], how: null, turn: 0, guess: 0, flight: 0, winner: null, stats: match.stats.map((s) => ({ ...s })), logs: players(match).map((p) => ({ ...p.log })) };
   match.ball.owner = null;
   match.excite = 1;
   say(match, 'PENALTIES! Five kicks each', 2.6);
@@ -90,6 +90,7 @@ function record(match, scored) {
   if (decided(so)) {
     so.winner = goals(so.kicks[0]) > goals(so.kicks[1]) ? 0 : 1;
     match.stats = so.stats; // the shoot-out's kicks do not count in the match statistics
+    players(match).forEach((p, i) => { p.log = so.logs[i]; }); // nor in the player ratings
     match.state = STATE_FULLTIME;
     match.events.push({ type: 'whistle', long: true });
     say(match, `${match.teams[so.winner].club.name} win ${Math.max(...so.kicks.map(goals))}–${Math.min(...so.kicks.map(goals))} on penalties!`, 4);

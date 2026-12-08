@@ -5,23 +5,25 @@ import { buildStadium, drawBoards, drawGoalFrame } from './stadium.js';
 import { createCrowd, drawCrowd } from './crowd.js';
 import { drawAim, drawBall, drawControlMarker, drawPassTarget, drawPlayer } from './actors.js';
 import { createRain, drawRain, drawSplashes } from './weather.js';
+import { createSpray, drawSpray } from './spray.js';
 import { drawCaption, drawDivePrompt, drawGoalBanner, drawHalftime, drawRadar, drawScoreboard, drawShootout } from './hud.js';
 import { humanSaving } from '../shootout.js';
 import { humanTeam, players, STATE_GOAL } from '../match.js';
 import { drawDock } from './dock.js';
 
 export function createScene(match) {
-  return { stadium: buildStadium(), crowd: createCrowd(match.teams), rain: createRain() };
+  return { stadium: buildStadium(), crowd: createCrowd(match.teams), rain: createRain(), spray: createSpray() };
 }
 
 /** Rebuilds the crowd colours when the clubs change. */
 export function refreshCrowd(scene, match) {
   scene.crowd = createCrowd(match.teams);
+  scene.spray = createSpray();
 }
 
 /**
  * Draws the world and HUD. `view` carries { t, camera, human (state from human.js) | null,
- * hud: boolean, rain: boolean, underlay: (ctx) => void drawn on the grass under the players }.
+ * hud: boolean, rain: boolean, spray: boolean, underlay: (ctx) => void drawn on the grass under the players }.
  */
 export function drawScene(ctx, scene, match, view) {
   const { camera, t } = view;
@@ -47,6 +49,7 @@ export function drawScene(ctx, scene, match, view) {
   if (view.human && view.human.target) items.push({ y: view.human.target.y - 0.01, draw: () => drawPassTarget(ctx, view.human.target, t) });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.draw();
+  if (view.spray !== false && view.rain !== false) drawSpray(ctx, scene.spray);
 
   if (view.human && team && match.ball.owner === team.controlled && team.controlled) drawAim(ctx, match.ball, view.human.aim, view.human.power, t);
   drawBoards(ctx, PITCH.width + 4.5, -8, PITCH.length + 8, 0.9);

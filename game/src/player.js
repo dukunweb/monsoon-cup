@@ -3,6 +3,7 @@
 import { BALL, KICK, PITCH, PLAYER } from './config.js';
 import { kickBall, passSpeedFor } from './ball.js';
 import { clamp, norm } from './math.js';
+import { emptyLog } from './ratings.js';
 
 export function createPlayer(team, slot, spot, name) {
   return {
@@ -28,6 +29,7 @@ export function createPlayer(team, slot, spot, name) {
     diveY: 0,
     run: 0, // animation phase of the stride
     celebrate: 0,
+    log: emptyLog(), // what they did this match, for the ratings
     want: { x: 0, y: 0, sprint: false }, // the move the brain or the human asks for this step
     homeX: 0,
     homeY: 0,

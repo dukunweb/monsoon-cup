@@ -71,6 +71,7 @@ function goalScored(match, scoringTeam) {
   const minute = Math.max(1, clockMinutes(match));
   match.goals.push({ team: scoringTeam.index, name: scorer ? scorer.name : `${toucher ? toucher.name : '?'} (o.g.)`, minute });
   match.lastScorer = scorer;
+  if (scorer) scorer.log.goals += 1;
   match.replay = cutClip(match, scorer);
   match.state = STATE_GOAL;
   match.timer = MATCH.goalPause;

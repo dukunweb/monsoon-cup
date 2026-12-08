@@ -1,8 +1,10 @@
 // Full-screen cards: the title menu (pick your club, the opponent, friendly or cup, difficulty and length)
-// drawn over a live computer-vs-computer match, and the full-time report with the goals and stats.
+// drawn over a live computer-vs-computer match, and the full-time report with the goals, the team stats,
+// every player's rating and the man of the match.
 import { TEAMS, VIEW } from '../config.js';
 import { drawCrest } from './crest.js';
 import { shootoutGoals } from '../shootout.js';
+import { manOfTheMatch, rate } from '../ratings.js';
 
 export const LENGTHS = [
   { label: '2 min halves', seconds: 120 },
@@ -191,14 +193,68 @@ export function drawSettings(ctx, settings) {
   return regions;
 }
 
+const STATS_X = 420; // centre of the team-stats column
+const STATS_W = 300;
+
 function statRow(ctx, label, a, b, y, pct = false) {
   const total = a + b || 1;
-  text(ctx, pct ? `${Math.round((a / total) * 100)}%` : String(a), 420, y, 18, '#fff', 'right', 800);
-  text(ctx, pct ? `${Math.round((b / total) * 100)}%` : String(b), 860, y, 18, '#fff', 'left', 800);
-  text(ctx, label, 640, y - 12, 12, '#9fb4d1', 'center', 700);
+  text(ctx, pct ? `${Math.round((a / total) * 100)}%` : String(a), STATS_X - STATS_W / 2 - 14, y, 17, '#fff', 'right', 800);
+  text(ctx, pct ? `${Math.round((b / total) * 100)}%` : String(b), STATS_X + STATS_W / 2 + 14, y, 17, '#fff', 'left', 800);
+  text(ctx, label, STATS_X, y - 12, 11, '#9fb4d1', 'center', 700);
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(440, y + 2, 400, 6);
-  return a / total;
+  ctx.fillRect(STATS_X - STATS_W / 2, y + 2, STATS_W, 6);
+  return a + b ? a / (a + b) : 0.5;
+}
+
+/** A rating in a rounded badge, green for a great game, amber for a decent one, grey below. */
+function ratingBadge(ctx, value, x, y, big = false) {
+  const w = big ? 64 : 40;
+  const h = big ? 40 : 22;
+  panel(ctx, x - w / 2, y - h / 2, w, h, h / 2, value >= 8 ? '#2fbf71' : value >= 6.5 ? '#ffcf3f' : '#56627a');
+  text(ctx, value.toFixed(1), x, y + 1, big ? 22 : 13, value >= 6.5 && value < 8 ? '#0b1324' : '#fff', 'center', 900);
+}
+
+/** What made a player's night, in a few words: "2 goals · 3 tackles · 14 passes". */
+function summary(p) {
+  const l = p.log;
+  const parts = [];
+  const add = (n, one, many) => { if (n) parts.push(`${n} ${n === 1 ? one : many}`); };
+  add(l.goals, 'goal', 'goals');
+  add(l.saves, 'save', 'saves');
+  add(l.tackles, 'tackle', 'tackles');
+  add(l.shots, 'shot', 'shots');
+  add(l.passes, 'pass', 'passes');
+  return parts.slice(0, 3).join(' · ') || 'a quiet night';
+}
+
+/** Man of the match on a gold card, then both line-ups with their ratings. */
+function drawRatings(ctx, match) {
+  const x0 = 660;
+  text(ctx, 'PLAYER RATINGS', x0 + 230, 287, 11, '#9fb4d1', 'center', 700);
+  const best = manOfTheMatch(match);
+  panel(ctx, x0, 300, 460, 76, 14, 'rgba(255,207,63,0.13)');
+  ctx.strokeStyle = 'rgba(255,207,63,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x0, 300, 460, 76, 14);
+  ctx.stroke();
+  drawCrest(ctx, best.p.team.club, x0 + 38, 338, 46);
+  text(ctx, '★ MAN OF THE MATCH', x0 + 72, 318, 11, '#ffcf3f', 'left', 900);
+  text(ctx, best.p.name.toUpperCase(), x0 + 72, 340, 22, '#fff', 'left', 900);
+  text(ctx, `${best.p.team.club.short} #${best.p.number} · ${summary(best.p)}`, x0 + 72, 362, 12, '#c9d4e6', 'left', 600);
+  ratingBadge(ctx, best.rating, x0 + 416, 338, true);
+  match.teams.forEach((team, k) => {
+    const cx = x0 + k * 240;
+    team.players.forEach((p, i) => {
+      const y = 404 + i * 33;
+      panel(ctx, cx, y - 13, 220, 27, 8, p === best.p ? 'rgba(255,207,63,0.16)' : 'rgba(255,255,255,0.05)');
+      panel(ctx, cx + 6, y - 9, 24, 19, 5, team.club.shirt);
+      text(ctx, String(p.number), cx + 18, y + 1, 11, team.club.trim, 'center', 900);
+      text(ctx, p.name, cx + 38, y + 1, 13, '#fff', 'left', 700);
+      text(ctx, p.role, cx + 150, y + 1, 10, '#7f8da6', 'right', 800);
+      ratingBadge(ctx, rate(match, p), cx + 190, y);
+    });
+  });
 }
 
 /** The full-time report. Returns the clickable regions ('rematch', 'menu'). */
@@ -206,7 +262,7 @@ export function drawFulltime(ctx, match, t) {
   const [a, b] = match.teams;
   ctx.fillStyle = 'rgba(4,8,16,0.62)';
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-  panel(ctx, 290, 40, 700, 640, 18);
+  panel(ctx, 140, 40, 1000, 640, 18);
   text(ctx, 'FULL TIME', 640, 82, 30, '#ffe14d', 'center', 900);
   drawCrest(ctx, a.club, 400, 156, 92);
   drawCrest(ctx, b.club, 880, 156, 92);
@@ -228,8 +284,8 @@ export function drawFulltime(ctx, match, t) {
   };
   const ga = scorers(0);
   const gb = scorers(1);
-  text(ctx, ga || '—', 330, 259, 13, '#dfe6f2', 'left', 600);
-  text(ctx, gb || '—', 950, 259, 13, '#dfe6f2', 'right', 600);
+  text(ctx, ga || '—', 400, 252, 13, '#dfe6f2', 'center', 600);
+  text(ctx, gb || '—', 880, 252, 13, '#dfe6f2', 'center', 600);
 
   const [sa, sb] = match.stats;
   const rows = [
@@ -244,13 +300,14 @@ export function drawFulltime(ctx, match, t) {
     ['YELLOW CARDS', sa.yellows, sb.yellows],
   ];
   rows.forEach(([label, x, y, pct], i) => {
-    const yy = 300 + i * 36;
+    const yy = 304 + i * 34;
     const f = statRow(ctx, label, Math.round(x), Math.round(y), yy, pct);
     ctx.fillStyle = a.club.shirt === '#f4f1e6' ? '#7fb8f0' : a.club.shirt;
-    ctx.fillRect(440, yy + 2, 400 * f, 6);
+    ctx.fillRect(STATS_X - STATS_W / 2, yy + 2, STATS_W * f, 6);
     ctx.fillStyle = b.club.shirt;
-    ctx.fillRect(440 + 400 * f, yy + 2, 400 * (1 - f), 6);
+    ctx.fillRect(STATS_X - STATS_W / 2 + STATS_W * f, yy + 2, STATS_W * (1 - f), 6);
   });
+  drawRatings(ctx, match);
   const regions = [];
   const pulse = 1 + Math.sin(t * 4) * 0.02;
   if (match.knockout) {

@@ -51,6 +51,7 @@ export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'norma
     lastScorer: null,
     onShot: (p) => {
       match.stats[p.team.index].shots += 1;
+      p.log.shots += 1;
       match.ball.lastTouch = p;
       match.ball.shotBy = p;
       match.ball.saveRolled = false;
@@ -58,6 +59,7 @@ export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'norma
     },
     onPass: (p) => {
       match.stats[p.team.index].passes += 1;
+      p.log.passes += 1;
       match.ball.lastTouch = p;
       match.ball.shotBy = null;
       match.events.push({ type: 'kick', power: ballSpeed(match.ball) });

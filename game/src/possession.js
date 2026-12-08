@@ -53,6 +53,7 @@ function keeperMeetsBall(match, k, stretch = 0) {
   const chance = skill * clamp(1.35 - speed / 42, 0.3, 1) * (1 - stretch * 0.45) * height;
   if (match.rng.chance(chance)) {
     match.stats[k.team.index].saves += 1;
+    k.log.saves += 1;
     match.stats[ball.shotBy.team.index].onTarget += 1;
     if (speed > 21) {
       // Parry: knocked away from goal and out to the side.
@@ -91,6 +92,7 @@ export function resolvePossession(match, dt) {
         ball.lastTouch = p;
         owner.stun = PLAYER.stunTime;
         match.stats[p.team.index].tackles += 1;
+        p.log.tackles += 1;
         match.events.push({ type: 'tackle' });
         if (p.team.human) say(match, `Great tackle, ${p.name}`, 1.4);
         return;
@@ -101,6 +103,7 @@ export function resolvePossession(match, dt) {
         if (match.rng.chance(rate * dt)) {
           owner.stun = 0.25;
           match.stats[p.team.index].tackles += 1;
+          p.log.tackles += 1;
           match.events.push({ type: 'tackle' });
           takeBall(match, p);
           return;

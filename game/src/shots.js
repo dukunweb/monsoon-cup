@@ -6,6 +6,7 @@ import { CAMERA, STEP } from './config.js';
 import { createMatch, isOver, players, stepMatch } from './match.js';
 import { consumeEvents } from './effects.js';
 import { stepConfetti } from './render/crowd.js';
+import { stepSpray } from './render/spray.js';
 import { createHumanState } from './human.js';
 import { nearestPlayer, targetGoalX } from './team.js';
 import { createCup, simulateTie } from './cup.js';
@@ -16,6 +17,7 @@ function advance(match, scene, camera) {
   stepMatch(match);
   consumeEvents(match, scene, camera, null);
   stepConfetti(scene.crowd, STEP);
+  stepSpray(scene.spray, match, STEP);
 }
 
 /** Hands the human's markers to team 0 for display: the nearest player to the ball is "steered". */
@@ -88,9 +90,9 @@ export function stageShot(name, seed, scene, camera) {
       if (after >= 0 && (after += 1) > 185) break;
     }
     camera.shake = 0;
-    // Frame the celebration: the scorer and the team-mates running to them, the net behind.
+    // Frame the celebration above the GOAL banner: the scorer, the team-mates running to them, the net.
     const s = match.lastScorer || match.ball;
-    return { match, zoom: 1.15, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 - 4 } };
+    return { match, zoom: 1.5, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 + 3 } };
   }
   if (name === 'replay') {
     // The goal again, as the replay shows it: a moment before the ball crosses the line.

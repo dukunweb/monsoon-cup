@@ -34,6 +34,7 @@ export function judgeSlide(match, slider, victim) {
   const chance = (behind > 0.4 ? 0.7 : 0.12) + tired;
   if (!match.rng.chance(chance)) return false;
   match.stats[slider.team.index].fouls += 1;
+  slider.log.fouls += 1;
   victim.stun = 0.9;
   match.excite = Math.min(1, match.excite + 0.2);
   match.events.push({ type: 'whistle' });

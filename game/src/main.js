@@ -7,6 +7,7 @@ import { createHumanState, makeHumanControl } from './human.js';
 import { createCamera, updateCamera } from './camera.js';
 import { createScene, drawScene, refreshCrowd } from './render/scene.js';
 import { stepConfetti } from './render/crowd.js';
+import { stepSpray } from './render/spray.js';
 import { drawFulltime, drawGear, drawSettings, drawTitle, LENGTHS, LEVELS } from './render/screens.js';
 import { drawPause } from './render/hud.js';
 import { createAudio, setMuted, unlockAudio } from './audio.js';
@@ -218,6 +219,7 @@ function update(dt) {
     else clickRegions();
   }
   stepConfetti(scene.crowd, dt);
+  stepSpray(scene.spray, m, dt);
   updateCamera(camera, m.ball, dt);
 }
 
@@ -226,7 +228,7 @@ function renderReplay(m, t) {
   const team = clip.team !== null ? m.teams[clip.team] : m.teams[m.goalTeam];
   withFrame(m, clip, clip.at, () => {
     const path = ballPath(clip, Math.floor(clip.at));
-    drawScene(ctx, scene, m, { camera, t, human: null, hud: false, rain: settings.rain, underlay: (c) => drawBallPath(c, path, team.club.trim) });
+    drawScene(ctx, scene, m, { camera, t, human: null, hud: false, rain: settings.rain, spray: false, underlay: (c) => drawBallPath(c, path, team.club.trim) });
   });
   const k = (clip.at - clip.start) / Math.max(1, clip.frames.length - 1 - clip.start);
   drawReplayOverlay(ctx, m, clip, k, replaySpeed(clip), t);
