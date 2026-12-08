@@ -216,8 +216,15 @@ export function drawFulltime(ctx, match, t) {
   if (match.stage) text(ctx, match.stage, 640, 112, 13, '#9fb4d1', 'center', 800);
   text(ctx, winner, 640, 222, 13, '#9fb4d1', 'center', 800);
   // Scorers, each under their club.
-  const ga = match.goals.filter((g) => g.team === 0).map((g) => `${g.name} ${g.minute}'`).join(', ');
-  const gb = match.goals.filter((g) => g.team === 1).map((g) => `${g.name} ${g.minute}'`).join(', ');
+  // Each scorer once, with their minutes; a long list is cut short to fit under the crest.
+  const scorers = (team) => {
+    const by = new Map();
+    for (const g of match.goals.filter((x) => x.team === team)) by.set(g.name, (by.get(g.name) || []).concat(`${g.minute}'`));
+    const line = [...by].map(([name, mins]) => `${name} ${mins.join(' ')}`).join(', ');
+    return line.length > 44 ? `${line.slice(0, 42)}…` : line;
+  };
+  const ga = scorers(0);
+  const gb = scorers(1);
   text(ctx, ga || '—', 330, 259, 13, '#dfe6f2', 'left', 600);
   text(ctx, gb || '—', 950, 259, 13, '#dfe6f2', 'right', 600);
 
