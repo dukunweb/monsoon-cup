@@ -1,4 +1,4 @@
-// The screenshot scenes behind ?shot=cover|goal|attack|end|title. Each one plays a real computer-vs-
+// The screenshot scenes behind ?shot=cover|goal|replay|attack|end|title|cup. Each one plays a real computer-vs-
 // computer match forward from a seed with the game's own rules, stops at the moment the scene asks
 // for (a shot in flight, a goal, an attack, the final whistle) and shows that frame, so the same
 // seed always gives the same picture.
@@ -8,6 +8,7 @@ import { consumeEvents } from './effects.js';
 import { stepConfetti } from './render/crowd.js';
 import { createHumanState } from './human.js';
 import { nearestPlayer, targetGoalX } from './team.js';
+import { createCup, simulateTie } from './cup.js';
 
 const LIMIT = 400; // seconds of play searched at most
 
@@ -40,6 +41,22 @@ export function stageShot(name, seed, scene, camera) {
     for (let i = 0; i < 20 / STEP; i += 1) advance(demo, scene, camera);
     return { match: demo, zoom: 1, human: null, screen: 'title', menu: { home: 2, away: 3 } };
   }
+  if (name === 'cup') {
+    // The bracket once the cup is over: every tie played out by the engine, Harbor Herons as you.
+    const cup = createCup(0, 1);
+    simulateTie(cup.ties[0], seed);
+    simulateTie(cup.ties[1], seed + 1);
+    cup.ties[2].a = cup.ties[0].winner;
+    cup.ties[2].b = cup.ties[1].winner;
+    simulateTie(cup.ties[2], seed + 2);
+    cup.round = 1;
+    cup.done = true;
+    cup.champion = cup.ties[2].winner;
+    const demo = createMatch({ home: cup.champion, away: cup.ties[2].a === cup.champion ? cup.ties[2].b : cup.ties[2].a, human: -1, halfSeconds: 600, seed });
+    scene.refresh(demo);
+    for (let i = 0; i < 12 / STEP; i += 1) advance(demo, scene, camera);
+    return { match: demo, zoom: 1, human: null, screen: 'cup', cup };
+  }
   const match = createMatch({ home: 0, away: 1, human: -1, difficulty: 'normal', halfSeconds: half, seed });
   scene.refresh(match);
   const human = createHumanState();
@@ -61,6 +78,18 @@ export function stageShot(name, seed, scene, camera) {
     // Frame the celebration: the scorer and the team-mates running to them, the net behind.
     const s = match.lastScorer || match.ball;
     return { match, zoom: 1.15, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 - 4 } };
+  }
+  if (name === 'replay') {
+    // The goal again, as the replay shows it: a moment before the ball crosses the line.
+    for (let i = 0; i < maxSteps; i += 1) {
+      advance(match, scene, camera);
+      if (match.state === 'goal' && match.total > 20 && match.replay && match.replay.tail >= 70) break;
+    }
+    const clip = match.replay;
+    clip.goalAt = clip.frames.length - clip.tail;
+    clip.start = Math.max(0, clip.goalAt - 160);
+    clip.at = clip.goalAt - 10;
+    return { match, zoom: 1.55, human: null, screen: 'replay', focus: clip.frames[clip.at].ball };
   }
   if (name === 'attack') {
     // Team 0 on the ball, inside 30 m of goal, the human charging a shot.

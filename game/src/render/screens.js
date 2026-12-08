@@ -1,4 +1,4 @@
-// Full-screen cards: the title menu (pick your club, the opponent, difficulty and match length)
+// Full-screen cards: the title menu (pick your club, the opponent, friendly or cup, difficulty and length)
 // drawn over a live computer-vs-computer match, and the full-time report with the goals and stats.
 import { TEAMS, VIEW } from '../config.js';
 import { drawCrest } from './crest.js';
@@ -124,7 +124,7 @@ export function drawTitle(ctx, menu, t) {
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   drawLogo(ctx, VIEW.width / 2, 100);
   regions.push(...drawClubCard(ctx, TEAMS[menu.home], 150, 'YOUR CLUB', 'home', menu.focus === 0, t));
-  regions.push(...drawClubCard(ctx, TEAMS[menu.away], 800, 'OPPONENT', 'away', menu.focus === 1, t));
+  regions.push(...drawClubCard(ctx, TEAMS[menu.away], 800, menu.mode === 'cup' ? 'SEMI-FINAL OPPONENT' : 'OPPONENT', 'away', menu.focus === 1, t));
   ctx.save();
   ctx.translate(640, 350);
   ctx.rotate(-0.08);
@@ -139,21 +139,22 @@ export function drawTitle(ctx, menu, t) {
   ctx.restore();
   text(ctx, 'ESTADIO MONZÓN · 21:30 · HEAVY RAIN', 640, 410, 12, '#cfe3ff', 'center', 700);
   const opts = [
-    [`DIFFICULTY: ${menu.level.toUpperCase()}`, 'level', 2, 492],
-    [`LENGTH: ${LENGTHS[menu.length].label.toUpperCase()}`, 'length', 3, 492],
+    [`MODE: ${menu.mode === 'cup' ? 'CUP' : 'FRIENDLY'}`, 'mode', 2],
+    [`DIFFICULTY: ${menu.level.toUpperCase()}`, 'level', 3],
+    [`LENGTH: ${LENGTHS[menu.length].label.toUpperCase()}`, 'length', 4],
   ];
   opts.forEach(([label, action, idx], i) => {
-    const x = 340 + i * 306;
-    panel(ctx, x, 532, 294, 44, 12, menu.focus === idx ? 'rgba(26,123,214,0.55)' : 'rgba(8,14,26,0.85)');
-    text(ctx, label, x + 147, 554, 15, '#fff');
-    regions.push({ x, y: 532, w: 294, h: 44, action });
+    const x = 262 + i * 258;
+    panel(ctx, x, 532, 240, 44, 12, menu.focus === idx ? 'rgba(26,123,214,0.55)' : 'rgba(8,14,26,0.85)');
+    text(ctx, label, x + 120, 554, 14, '#fff');
+    regions.push({ x, y: 532, w: 240, h: 44, action });
   });
   const pulse = 1 + Math.sin(t * 4) * 0.03;
   ctx.save();
   ctx.translate(640, 620);
   ctx.scale(pulse, pulse);
-  panel(ctx, -150, -28, 300, 56, 28, menu.focus === 4 ? '#ffe14d' : '#ffcf3f');
-  text(ctx, 'KICK OFF ▸', 0, 1, 26, '#0b1324', 'center', 900);
+  panel(ctx, -150, -28, 300, 56, 28, menu.focus === 5 ? '#ffe14d' : '#ffcf3f');
+  text(ctx, menu.mode === 'cup' ? 'START THE CUP ▸' : 'KICK OFF ▸', 0, 1, 26, '#0b1324', 'center', 900);
   ctx.restore();
   regions.push({ x: 490, y: 592, w: 300, h: 56, action: 'start' });
   text(ctx, '←→ change club · ↑↓ choose · ENTER or click to play · O settings', 640, 678, 13, '#cfd8e6', 'center', 600);
@@ -211,7 +212,8 @@ export function drawFulltime(ctx, match, t) {
   text(ctx, `${match.score[0]}  –  ${match.score[1]}`, 640, 160, 64, '#fff', 'center', 900);
   text(ctx, a.club.name, 400, 222, 16, '#fff', 'center', 800);
   text(ctx, b.club.name, 880, 222, 16, '#fff', 'center', 800);
-  const winner = match.score[0] === match.score[1] ? 'A DRAW IN THE RAIN' : `${match.teams[match.score[0] > match.score[1] ? 0 : 1].club.name.toUpperCase()} WIN`;
+  const winner = match.score[0] === match.score[1] ? 'A DRAW IN THE RAIN' : `${match.teams[match.score[0] > match.score[1] ? 0 : 1].club.name.toUpperCase()} WIN${match.half === 3 ? ' ON A GOLDEN GOAL' : ''}`;
+  if (match.stage) text(ctx, match.stage, 640, 112, 13, '#9fb4d1', 'center', 800);
   text(ctx, winner, 640, 222, 13, '#9fb4d1', 'center', 800);
   // Scorers, each under their club.
   const ga = match.goals.filter((g) => g.team === 0).map((g) => `${g.name} ${g.minute}'`).join(', ');
@@ -241,6 +243,17 @@ export function drawFulltime(ctx, match, t) {
   });
   const regions = [];
   const pulse = 1 + Math.sin(t * 4) * 0.02;
+  if (match.knockout) {
+    // A cup tie: one way on, back to the bracket.
+    ctx.save();
+    ctx.translate(640, 640);
+    ctx.scale(pulse, pulse);
+    panel(ctx, -120, -22, 240, 44, 22, '#ffcf3f');
+    text(ctx, 'TO THE BRACKET ▸', 0, 1, 18, '#0b1324', 'center', 900);
+    ctx.restore();
+    regions.push({ x: 520, y: 618, w: 240, h: 44, action: 'cup-next' });
+    return regions;
+  }
   ctx.save();
   ctx.translate(540, 640);
   ctx.scale(pulse, pulse);

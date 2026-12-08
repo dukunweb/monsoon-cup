@@ -13,6 +13,7 @@ import { chooseComputerTactic, TACTICS } from './tactics.js';
 import { players, say, STATE_FULLTIME, STATE_GOAL, STATE_HALFTIME, STATE_KICKOFF, STATE_RESTART } from './referee.js';
 import { resolvePossession } from './possession.js';
 import { handleBallExit, setKickoff, stepKickoff, stepRestart } from './restarts.js';
+import { createHistory, extendClip, recordFrame } from './replay.js';
 
 export * from './referee.js';
 export { switchPlayer } from './possession.js';
@@ -20,7 +21,7 @@ export { restartTaken } from './restarts.js';
 
 const emptyStats = () => ({ shots: 0, onTarget: 0, passes: 0, tackles: 0, saves: 0, possession: 0, corners: 0, fouls: 0, yellows: 0, penalties: 0 });
 
-export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'normal', halfSeconds = MATCH.halfSeconds, seed = 7 } = {}) {
+export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'normal', halfSeconds = MATCH.halfSeconds, seed = 7, knockout = false } = {}) {
   const teams = [createTeam(0, TEAMS[home], home, human === 0), createTeam(1, TEAMS[away], away, human === 1)];
   const match = {
     teams,
@@ -28,6 +29,9 @@ export function createMatch({ home = 0, away = 1, human = 0, difficulty = 'norma
     rng: makeRandom(seed),
     skill: [DIFFICULTY[human === 0 ? 'normal' : difficulty], DIFFICULTY[human === 1 ? 'normal' : difficulty]],
     human,
+    knockout, // a cup tie: level at full time goes to a golden goal
+    history: createHistory(),
+    replay: null,
     halfSeconds,
     half: 1,
     time: 0,
@@ -92,6 +96,12 @@ function endHalf(match) {
     match.state = STATE_HALFTIME;
     match.timer = MATCH.halftimePause;
     say(match, 'Half time', MATCH.halftimePause);
+  } else if (match.half === 2 && match.knockout && match.score[0] === match.score[1]) {
+    // Cup ties need a winner: play on, and the next goal wins it.
+    match.half = 3;
+    match.time = 0;
+    match.excite = 0.9;
+    say(match, 'GOLDEN GOAL: next goal wins!', 3);
   } else {
     match.state = STATE_FULLTIME;
     match.ball.owner = null;
@@ -147,7 +157,11 @@ export function stepMatch(match, dt = STEP, human = null) {
       }
       stepPlayer(p, dt, false);
     }
-    if (match.timer <= 0) setKickoff(match, 1 - match.goalTeam);
+    extendClip(match);
+    if (match.timer <= 0) {
+      if (match.half === 3) endHalf(match);
+      else setKickoff(match, 1 - match.goalTeam);
+    }
     return;
   }
 
@@ -187,6 +201,7 @@ export function stepMatch(match, dt = STEP, human = null) {
   moveEveryone(match, dt);
   const hits = [];
   const result = stepBall(ball, dt, hits);
+  recordFrame(match);
   for (const h of hits) match.events.push({ type: h });
   if (hits.includes('post') || hits.includes('bar')) {
     match.excite = Math.min(1, match.excite + 0.4);
@@ -201,7 +216,7 @@ export function stepMatch(match, dt = STEP, human = null) {
   // Tension rises with the ball near either goal.
   const nearGoal = Math.min(ball.x, PITCH.length - ball.x);
   if (nearGoal < 22) match.excite = Math.min(0.85, match.excite + dt * 0.25);
-  if (match.time >= match.halfSeconds && (ball.owner === null || nearGoal > 25)) endHalf(match);
+  if (match.half < 3 && match.time >= match.halfSeconds && (ball.owner === null || nearGoal > 25)) endHalf(match);
 }
 
 /** True once the final whistle has gone. */

@@ -20,7 +20,7 @@ export function refreshCrowd(scene, match) {
 
 /**
  * Draws the world and HUD. `view` carries { t, camera, human (state from human.js) | null,
- * hud: boolean }.
+ * hud: boolean, rain: boolean, underlay: (ctx) => void drawn on the grass under the players }.
  */
 export function drawScene(ctx, scene, match, view) {
   const { camera, t } = view;
@@ -30,6 +30,7 @@ export function drawScene(ctx, scene, match, view) {
   const z = camera.zoom;
   ctx.setTransform(z, 0, 0, z, VIEW.width / 2 - camera.fx * z + camera.shakeX, VIEW.height / 2 - camera.fy * z + camera.shakeY);
   ctx.drawImage(scene.stadium, 0, 0, VIEW.width, VIEW.height);
+  if (view.underlay) view.underlay(ctx);
 
   // Which end's fans are home: team 0's crowd sits at the west end in the first half's layout.
   const goalSide = match.state === STATE_GOAL ? match.goalTeam : -1;

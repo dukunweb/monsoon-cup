@@ -5,6 +5,7 @@ import { BALL_GOAL_EAST, BALL_GOAL_WEST, BALL_OUT_END_WEST, BALL_OUT_SIDE, place
 import { passBall, shootBall } from './player.js';
 import { lineUpForKickoff, nearestPlayer, ownGoalX } from './team.js';
 import { clamp } from './math.js';
+import { cutClip } from './replay.js';
 import { clockMinutes, players, say, STATE_GOAL, STATE_KICKOFF, STATE_PLAY, STATE_RESTART } from './referee.js';
 
 export function setKickoff(match, teamIndex) {
@@ -12,6 +13,8 @@ export function setKickoff(match, teamIndex) {
   match.ball.owner = null;
   match.teams.forEach((t) => lineUpForKickoff(t, t.index === teamIndex));
   const taker = match.teams[teamIndex].players[4];
+  match.history.frames = []; // a replay never cuts across a restart
+  match.history.next = 0;
   match.state = STATE_KICKOFF;
   match.timer = MATCH.kickoffDelay;
   match.restart = { team: match.teams[teamIndex], taker, x: PITCH.length / 2, y: PITCH.width / 2, kind: 'kickoff' };
@@ -43,6 +46,8 @@ export function setRestart(match, team, x, y, kind) {
   const keeperTakes = kind === 'goal kick';
   const taker = keeperTakes ? team.players[0] : kind === 'penalty' ? team.players[4] : nearestPlayer(team, x, y);
   if (kind === 'penalty') clearTheBox(match, team, taker, x);
+  match.history.frames = [];
+  match.history.next = 0;
   match.state = STATE_RESTART;
   match.timer = MATCH.restartDelay;
   match.restart = { team, taker, x, y, kind };
@@ -66,6 +71,7 @@ function goalScored(match, scoringTeam) {
   const minute = Math.max(1, clockMinutes(match));
   match.goals.push({ team: scoringTeam.index, name: scorer ? scorer.name : `${toucher ? toucher.name : '?'} (o.g.)`, minute });
   match.lastScorer = scorer;
+  match.replay = cutClip(match, scorer);
   match.state = STATE_GOAL;
   match.timer = MATCH.goalPause;
   match.goalTeam = scoringTeam.index;

@@ -37,7 +37,8 @@ export function drawScoreboard(ctx, match) {
   const over = match.time > match.halfSeconds;
   const shown = `${String(Math.min(m, match.half * 45)).padStart(2, '0')}:${String(Math.floor((match.time / match.halfSeconds) * 45 * 60) % 60).padStart(2, '0')}`;
   panel(ctx, x + 324, y + 6, 80, 34, 6, '#1a7bd6');
-  text(ctx, over ? `${match.half * 45}+` : shown, x + 364, y + 24, 20, '#fff', 'center', 800);
+  const clock = match.half === 3 ? 'GG' : over ? `${match.half * 45}+` : shown;
+  text(ctx, clock, x + 364, y + 24, 20, '#fff', 'center', 800);
   // Possession bar in the two clubs' colours.
   const pa = match.stats[0].possession;
   const pb = match.stats[1].possession;
@@ -51,8 +52,9 @@ export function drawScoreboard(ctx, match) {
   text(ctx, `${Math.round(share * 100)}%`, bx - 8, y + 79, 11, '#fff', 'right', 800);
   text(ctx, `${100 - Math.round(share * 100)}%`, bx + bw + 8, y + 79, 11, '#fff', 'left', 800);
   text(ctx, 'POSS', x + 12, y + 79, 10, 'rgba(255,255,255,0.6)', 'left', 800);
-  text(ctx, match.half === 1 ? '1ST HALF' : '2ND HALF', x + 12, y + 57, 11, 'rgba(255,255,255,0.75)', 'left', 700);
-  text(ctx, 'MONSOON CUP · GROUP FINAL', x + 400, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
+  const halfLabel = ['1ST HALF', '2ND HALF', 'GOLDEN GOAL'][match.half - 1];
+  text(ctx, halfLabel, x + 12, y + 57, 11, match.half === 3 ? '#ffe14d' : 'rgba(255,255,255,0.75)', 'left', 700);
+  text(ctx, `MONSOON CUP · ${match.stage || 'FRIENDLY'}`, x + 400, y + 57, 11, 'rgba(255,255,255,0.75)', 'right', 700);
 }
 
 /** Lower-third commentary line. */
