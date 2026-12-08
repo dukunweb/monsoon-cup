@@ -2,7 +2,7 @@
 // the ball, everyone else walks back to their formation spot, and whoever has the ball either
 // shoots when close to goal or plays it forward to a team-mate further up the pitch.
 import { PITCH } from './config.js';
-import { passBall, shootBall } from './player.js';
+import { passBall, shootBall, startSlide } from './player.js';
 import { targetGoalX } from './team.js';
 import { tacticOf } from './tactics.js';
 
@@ -20,7 +20,7 @@ function moveTo(p, x, y, sprintFar = 12) {
   const s = Math.min(1, d / 3);
   p.want.x = (dx / d) * s;
   p.want.y = (dy / d) * s;
-  p.want.sprint = d > sprintFar && p.stamina > 0.3;
+  p.want.sprint = d > sprintFar && p.stamina > 0.45;
 }
 
 /** The team-mate furthest up the pitch that is still ahead of the carrier, or null. */
@@ -58,7 +58,7 @@ function carryBall(match, p, skill) {
     return;
   }
   moveTo(p, gx, gy + (p.y - gy) * 0.4, 0);
-  p.want.sprint = p.stamina > 0.5 && toGoal > 25;
+  p.want.sprint = p.stamina > 0.75 && toGoal > 30;
 }
 
 /** Sets `want` for every computer-steered outfield player of a team. */
@@ -76,6 +76,9 @@ export function thinkTeam(match, team, skill) {
     else if (hunters.has(p) && (!ball.owner || theirs)) {
       moveTo(p, ball.x, ball.y, 6 / skill.press);
       p.pressing = theirs;
+      // Now and then a presser goes to ground for it.
+      const gap = Math.hypot(ball.x - p.x, ball.y - p.y);
+      if (theirs && gap < 2.4 && gap > 1 && p.stamina > 0.2 && match.rng.chance(0.012 * skill.press)) startSlide(p, ball.x - p.x, ball.y - p.y);
     }
     else moveTo(p, p.homeX, p.homeY);
   }

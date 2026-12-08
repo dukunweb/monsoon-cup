@@ -122,6 +122,15 @@ export function drawPlayer(ctx, p, t) {
   ctx.fill();
   ctx.restore();
 
+  if (p.yellows > 0 && !lying) {
+    ctx.fillStyle = '#ffd21f';
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < p.yellows; i += 1) {
+      ctx.fillRect(g.x + s * 0.24 + i * 4, g.y - jump - s * 1.32, s * 0.12, s * 0.17);
+      ctx.strokeRect(g.x + s * 0.24 + i * 4, g.y - jump - s * 1.32, s * 0.12, s * 0.17);
+    }
+  }
   // Shirt number, drawn unflipped so it stays readable.
   if (!lying && s > 9) {
     ctx.fillStyle = p.role === 'GK' ? '#111' : shade(club.trim, 0.9);

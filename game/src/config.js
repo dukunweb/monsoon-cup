@@ -47,7 +47,7 @@ export const PLAYER = {
   accel: 22,
   dribbleSlowdown: 0.86,
   staminaDrain: 0.11, // per second of sprinting
-  staminaRecover: 0.035, // per second not sprinting
+  staminaRecover: 0.05, // per second not sprinting
   tiredSpeed: 0.78, // speed factor at zero stamina
   tackleRange: 1.35,
   slideRange: 2.6,

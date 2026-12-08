@@ -228,9 +228,11 @@ export function drawFulltime(ctx, match, t) {
     ['TACKLES WON', sa.tackles, sb.tackles],
     ['SAVES', sa.saves, sb.saves],
     ['CORNERS', sa.corners, sb.corners],
+    ['FOULS', sa.fouls, sb.fouls],
+    ['YELLOW CARDS', sa.yellows, sb.yellows],
   ];
   rows.forEach(([label, x, y, pct], i) => {
-    const yy = 312 + i * 46;
+    const yy = 300 + i * 36;
     const f = statRow(ctx, label, Math.round(x), Math.round(y), yy, pct);
     ctx.fillStyle = a.club.shirt === '#f4f1e6' ? '#7fb8f0' : a.club.shirt;
     ctx.fillRect(440, yy + 2, 400 * f, 6);

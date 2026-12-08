@@ -152,6 +152,9 @@ export function playEvent(a, e) {
     case 'ooh':
       burst(a, { freq: 420, q: 2, gain: 0.35, attack: 0.15, hold: 0.3, release: 0.9 });
       break;
+    case 'card':
+      burst(a, { freq: 500, q: 1.5, gain: 0.3, attack: 0.1, hold: 0.3, release: 0.8 });
+      break;
     case 'tackle':
       burst(a, { freq: 300, q: 0.8, gain: 0.2, attack: 0.005, hold: 0.05, release: 0.25 });
       break;

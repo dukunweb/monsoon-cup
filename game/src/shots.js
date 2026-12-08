@@ -55,12 +55,12 @@ export function stageShot(name, seed, scene, camera) {
     for (let i = 0; i < maxSteps; i += 1) {
       advance(match, scene, camera);
       if (match.state === 'goal' && after < 0 && match.total > 20) after = 0;
-      if (after >= 0 && (after += 1) > 140) break;
+      if (after >= 0 && (after += 1) > 185) break;
     }
     camera.shake = 0;
     // Frame the celebration: the scorer and the team-mates running to them, the net behind.
     const s = match.lastScorer || match.ball;
-    return { match, zoom: 1.4, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 + 3 } };
+    return { match, zoom: 1.15, human: null, screen: 'play', focus: { x: (s.x + match.ball.x) / 2, y: (s.y + match.ball.y) / 2 - 4 } };
   }
   if (name === 'attack') {
     // Team 0 on the ball, inside 30 m of goal, the human charging a shot.
@@ -78,7 +78,7 @@ export function stageShot(name, seed, scene, camera) {
   for (let i = 0; i < maxSteps; i += 1) {
     advance(match, scene, camera);
     const o = match.ball.owner;
-    if (match.total > 40 && match.state === 'play' && o && o.team.index === 0 && o.role !== 'GK' && Math.abs(targetGoalX(o.team) - o.x) < 34 && players(match).some((p) => p.pressing)) break;
+    if (match.total > 40 && match.state === 'play' && o && o.team.index === 0 && o.role !== 'GK' && o.stun <= 0 && Math.abs(targetGoalX(o.team) - o.x) < 34 && players(match).some((p) => p.pressing && Math.hypot(p.x - o.x, p.y - o.y) < 6)) break;
   }
   showHuman(match, human);
   human.power = 0.7;

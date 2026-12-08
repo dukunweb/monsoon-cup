@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-soccer-game-20261207-1600/dukunweb/monsoon-cup/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 [![reward](https://make.fun/badge/best-soccer-game-20261207-1600/dukunweb/monsoon-cup/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
-**Monsoon Cup** is a six-a-side football game played under floodlights in the monsoon rain. Pick one of four invented clubs (Harbor Herons, Volcano Vipers, Tea Hill Monks, Night Market Kites), then play a full match with two halves, a clock, throw-ins, corners, goal kicks, diving keepers, a crowd of thousands that roars and throws confetti when you score, and a full-time report with the stats.
+**Monsoon Cup** is a six-a-side football game played under floodlights in the monsoon rain. Pick one of four invented clubs (Harbor Herons, Volcano Vipers, Tea Hill Monks, Night Market Kites), then play a full match with two halves, a clock, throw-ins, corners, goal kicks, diving keepers, slide tackles that the referee judges (free kicks, penalties and yellow cards), team tactics you switch mid-match, a crowd of thousands that roars and throws confetti when you score, and a full-time report with the stats.
 
 It runs in a desktop browser from plain static files: a 2D canvas with a broadcast-style perspective camera, no libraries, and every sound synthesised with Web Audio.
 

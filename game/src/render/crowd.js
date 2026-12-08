@@ -73,9 +73,9 @@ export function drawCrowd(ctx, crowd, t, excite, goalSide) {
 /** Throws a burst of confetti from the scoring side's end of the ground. */
 export function throwConfetti(crowd, colours, side) {
   const rng = crowd.rng;
-  for (let i = 0; i < 220; i += 1) {
-    const x = side === 0 ? rng.range(0, 420) : rng.range(860, 1280);
-    crowd.confetti.push({ x, y: rng.range(-20, 140), vx: rng.range(-30, 30), vy: rng.range(-60, 30), c: rng.pick(colours), r: rng.range(0, 6), life: rng.range(2, 4) });
+  for (let i = 0; i < 420; i += 1) {
+    const x = side === 0 ? rng.range(0, 760) : rng.range(520, 1280);
+    crowd.confetti.push({ x, y: rng.range(-20, 160), vx: rng.range(-30, 30), vy: rng.range(-60, 30), c: rng.pick(colours), r: rng.range(0, 6), life: rng.range(2, 4) });
   }
 }
 
